@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The values auction</title>
+<meta name="claude:search" content="A reading page explaining the values auction (價值拍賣, 競標人生), a classroom game where players bid a fixed budget on life outcomes. Covers where it comes from in the 1960s Values Clarification movement, how it reached Taiwan's 生活與倫理 textbooks, why the auction feels so tense, what the research found and the main criticisms. Calm paper layout with a timeline and short sections.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ecebe6,#1c1b19);--ink:light-dark(#2a2825,#ebe7df);--mute:light-dark(#6f6a62,#a29b90);
+--paper:light-dark(#fbfaf7,#272522);--line:light-dark(#d6d2c9,#3b3833);--kraft:light-dark(#c8b597,#6f6350);
+--acc:light-dark(#8e1f2c,#de7480);--accbg:light-dark(#f3e4e3,#3a2326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+.band{padding-block:clamp(28px,5vw,60px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:680px;margin:0 auto}
+.hero{background:var(--kraft);padding-top:max(28px,env(safe-area-inset-top,0px))}
+.hero .in{display:grid;gap:18px}
+.hero svg{width:100%;height:auto;max-height:300px}
+h1{font-size:clamp(36px,8vw,50px);line-height:1.05;font-weight:500;margin:0;color:light-dark(#2a2118,#f6efe3)}
+.lede{font-size:19px;line-height:1.6;margin:0;color:light-dark(#3a2f22,#efe5d4)}
+.zh{font-weight:500}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);background:var(--bg);border-bottom:1px solid var(--line);white-space:nowrap}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:2;justify-content:center}}
+html{scroll-padding-top:72px}
+h2{font-size:30px;line-height:1.15;font-weight:500;margin:0 0 14px}
+h3{font-size:19px;font-weight:500;margin:22px 0 6px}
+p{margin:0 0 14px}
+.mute{color:var(--mute)}.small{font-size:14px;color:var(--mute)}
+section+section{border-top:1px solid var(--line)}
+ol.steps{padding-left:22px;margin:0}ol.steps li{margin-bottom:10px}
+.cta{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--acc);color:#fff;text-decoration:none;font-weight:500;margin-top:6px}
+.quote{background:var(--paper);border-radius:12px;padding:18px 20px;border:1px solid var(--line);margin:16px 0}
+.quote p{margin:0 0 8px}
+.tl{list-style:none;padding:0;margin:8px 0 0;position:relative}
+.tl:before{content:"";position:absolute;left:58px;top:8px;bottom:8px;width:2px;background:var(--line)}
+.tl li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:22px;padding:8px 0;position:relative}
+.tl li:after{content:"";position:absolute;left:53px;top:17px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.tl li.hot:after{background:var(--acc);border-color:var(--acc)}
+.tl b{font-weight:500;font-size:15px;padding-top:2px}
+.tl span{font-size:16px}
+.crit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:8px}
+.crit div{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+.crit h3{margin:0 0 6px;font-size:17px}
+.crit p{font-size:15px;margin:0}
+.seven{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:8px}
+@media(max-width:560px){.seven{grid-template-columns:minmax(0,1fr)}}
+.seven div{background:var(--paper);border-radius:12px;padding:14px 16px;border:1px solid var(--line)}
+.seven h3{margin:0 0 6px;font-size:18px}
+.seven ol{margin:0;padding-left:20px;font-size:15px}
+.verdict{display:grid;gap:10px;margin:14px 0}
+.vrow{display:grid;grid-template-columns:minmax(0,1fr) 7em;gap:12px;align-items:center;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.vrow em{font-style:normal;font-weight:500;text-align:right}
+.vrow em.no{color:var(--acc)}
+.foot{background:var(--kraft);color:light-dark(#2a2118,#f6efe3)}
+.foot a{color:inherit}
+.foot ul{padding-left:18px;font-size:14px}
+</style>
+</head>
+<body>
+<header class="band hero">
+  <div class="in">
+    <svg viewBox="0 0 640 280" role="img" aria-label="Five face-down life cards on a table, one turned over, and a raised bidding paddle">
+      <ellipse cx="320" cy="262" rx="300" ry="12" fill="#000" opacity=".08"/>
+      <g fill="#f7f2e8" stroke="#a8977a" stroke-width="1.5">
+        <rect x="40" y="96" width="96" height="140" rx="8" transform="rotate(-8 88 166)"/>
+        <rect x="128" y="88" width="96" height="140" rx="8" transform="rotate(-3 176 158)"/>
+        <rect x="416" y="88" width="96" height="140" rx="8" transform="rotate(3 464 158)"/>
+        <rect x="504" y="96" width="96" height="140" rx="8" transform="rotate(8 552 166)"/>
+      </g>
+      <g fill="none" stroke="#c8b597" stroke-width="1.5">
+        <rect x="52" y="108" width="72" height="116" rx="4" transform="rotate(-8 88 166)"/>
+        <rect x="140" y="100" width="72" height="116" rx="4" transform="rotate(-3 176 158)"/>
+        <rect x="428" y="100" width="72" height="116" rx="4" transform="rotate(3 464 158)"/>
+        <rect x="516" y="108" width="72" height="116" rx="4" transform="rotate(8 552 166)"/>
+      </g>
+      <g>
+        <rect x="236" y="58" width="168" height="196" rx="10" fill="#000" opacity=".1" transform="translate(4 6)"/>
+        <rect x="236" y="58" width="168" height="196" rx="10" fill="#fbfaf7"/>
+        <text x="254" y="92" font-size="12" fill="#8a8378" font-family="Noto Sans TC,sans-serif">Life card</text>
+        <text font-size="19" font-weight="500" fill="#2a2825" font-family="Noto Sans TC,sans-serif"><tspan x="254" y="128">平凡人的一生</tspan><tspan x="254" y="156">沒做過什麼</tspan><tspan x="254" y="184">轟轟烈烈的大事</tspan></text>
+        <g transform="rotate(-8 360 228)"><rect x="318" y="212" width="72" height="28" rx="5" fill="none" stroke="#8e1f2c" stroke-width="2"/><text x="354" y="232" text-anchor="middle" font-size="15" font-weight="700" fill="#8e1f2c" font-family="Noto Sans TC,sans-serif">100萬</text></g>
+      </g>
+      <g transform="rotate(-10 590 40)">
+        <rect x="584" y="56" width="7" height="70" rx="3" fill="#6b4e3a"/>
+        <circle cx="588" cy="38" r="30" fill="#8e1f2c"/>
+        <text x="588" y="45" text-anchor="middle" font-size="20" font-weight="500" fill="#fff" font-family="Noto Sans TC,sans-serif">7</text>
+      </g>
+    </svg>
+    <h1>The values auction</h1>
+    <p class="lede">Everyone gets the same 100萬. Life cards are turned over one at a time. There are fewer cards than people. What you bid on, and what you panic-buy, tells you what you value. Taiwanese kids know it as <span class="zh">競標人生</span> or <span class="zh">價值拍賣</span>.</p>
+    <div><a class="cta" href="../">Play the game</a></div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Sections">
+  <a href="#how">How it works</a><a href="#origin">Where it comes from</a><a href="#seven">The seven tests</a><a href="#taiwan">In Taiwan</a><a href="#tense">Why it feels so tense</a><a href="#evidence">Does it work?</a><a href="#critics">Criticisms</a><a href="#run">Running it well</a>
+</nav>
+
+<main>
+<section class="band" id="how"><div class="in">
+  <h2>The game takes ten minutes and the debrief takes the rest</h2>
+  <ol class="steps">
+    <li>Everyone gets the same budget: 100萬 in the Taiwanese version, play money or "80 years of life" in others.</li>
+    <li>The teacher turns over one life card at a time. Each life has a clear upside and a clear cost, such as <span class="zh">「事業非常成功，但身邊沒什麼朋友跟家人」</span>.</li>
+    <li>Players shout bids. The highest bid wins; leftover money carries to the next card.</li>
+    <li>There are fewer cards than players, so someone ends up with nothing.</li>
+    <li>Afterwards, everyone looks at what they bought and why.</li>
+  </ol>
+  <div class="quote">
+    <p>A Taiwanese Threads post that went around in December 2026 tells it well. In grade 5, the author spent all 100萬 on <span class="zh">「平凡人的一生」</span> (an ordinary life) because few cards were left and they feared ending up empty-handed. They still remember disliking that card.</p>
+    <p class="small">Its worksheet question, as the author recalls it: <span class="zh">「哪一個是你不想買到，卻買到的？」</span> Which card did you not want, but bought?</p>
+  </div>
+</div></section>
+
+<section class="band" id="origin"><div class="in">
+  <h2>It comes from Values Clarification, a 1960s American movement</h2>
+  <p>Values Clarification held that teachers should not hand students a set of values. Instead, they should help students sort out their own, through exercises that force choices. It was huge in the 1970s, then fell out of favour fast.</p>
+  <ul class="tl">
+    <li><b>1966</b><span><i>Values and Teaching</i> by Louis Raths, Merrill Harmin and Sidney Simon launches the approach. It sold close to half a million copies.</span></li>
+    <li class="hot"><b>1972</b><span>Simon, Howe and Kirschenbaum publish <i>Values Clarification: A Handbook of Practical Strategies</i>: 79 activities, over 600,000 copies.</span></li>
+    <li><b>1978</b><span>Alan Lockwood reviews the controlled studies and finds no proven effect on values or self-esteem.</span></li>
+    <li><b>1981</b><span>James Leming reviews 33 studies and concludes there is little reason for confidence in it.</span></li>
+    <li class="hot"><b>1987–89</b><span>Taiwan rewrites its elementary <span class="zh">生活與倫理</span> textbooks, drawing on values clarification and Kohlberg's moral stages.</span></li>
+    <li><b>1990s</b><span>Kirschenbaum moves to character education. Harmin later says a balance with shared moral values would have been better.</span></li>
+    <li><b>2013</b><span>Kirschenbaum reframes the method for counselling and therapy.</span></li>
+  </ul>
+  <p class="small" style="margin-top:14px">The auction is widely taught as a values clarification activity, but I couldn't confirm it is one of the handbook's 79 strategies.</p>
+</div></section>
+
+<section class="band" id="seven"><div class="in">
+  <h2>In the theory, something is only a value if it passes seven tests</h2>
+  <p>The auction mostly exercises the first group: choosing among alternatives under pressure. The debrief is meant to reach the other two.</p>
+  <div class="seven">
+    <div><h3>Choosing</h3><ol><li>Chosen freely</li><li>From alternatives</li><li>After thinking about the consequences</li></ol></div>
+    <div><h3>Prizing</h3><ol start="4"><li>Cherished, you're glad of it</li><li>Willing to say so to others</li></ol></div>
+    <div><h3>Acting</h3><ol start="6"><li>You act on it</li><li>Again and again, as a pattern</li></ol></div>
+  </div>
+</div></section>
+
+<section class="band" id="taiwan"><div class="in">
+  <h2>Taiwan used it to move ethics class away from memorised rules</h2>
+  <p>From 1968, <span class="zh">生活與倫理</span> taught fixed traditional virtues and good habits. After martial law ended in 1987, the textbooks were revised. The 1989 edition asked children to think through everyday dilemmas, role-play and discuss, instead of reciting norms.</p>
+  <p>Three of its four editors had run a values-teaching experiment at Hsinchu Teachers College from 1984 to 1987. They knew the risk. One editor summed up the worry as <span class="zh">「只要我喜歡，有什麼不可以」</span> ("if I like it, why not?"), so they paired values clarification with Kohlberg's stages of moral reasoning.</p>
+  <p class="mute">So "Taiwan put it fully into the textbooks" is a stretch: it was one of two foundations.</p>
+</div></section>
+
+<section class="band" id="tense"><div class="in">
+  <h2>The auction feels tense because scarcity changes how you bid</h2>
+  <p>The game was built to surface values, but it also puts a few well-known pressures in the room. Naming them is half of a good debrief.</p>
+  <h3>Fear of ending up with nothing</h3>
+  <p>Once there are no more cards than people still empty-handed, bids jump. Many players buy whatever is next, which is exactly what happened to the Threads author.</p>
+  <h3>The crowd</h3>
+  <p>When the room gets excited about a card, it looks more valuable. Bids rise because others are bidding.</p>
+  <h3>Waiting for a perfect card</h3>
+  <p>There isn't one. Every card has a catch. Players who hold out often finish with unspent money, which buys nothing.</p>
+  <h3>Going all in</h3>
+  <p>Wanting something badly enough to bet everything can be clarity, or it can be panic. The game can't tell the difference; only you can.</p>
+</div></section>
+
+<section class="band" id="evidence"><div class="in">
+  <h2>Research found little proof that it changes values or behaviour</h2>
+  <p>The Threads post says studies of dozens of experiments show people who do these activities are less likely to choose against their own values. The reviews I could find say the opposite.</p>
+  <div class="verdict">
+    <div class="vrow">Lockwood 1978: more than ten controlled studies<em class="no">No proven effect</em></div>
+    <div class="vrow">Leming 1981: 33 studies<em class="no">Little or no confidence</em></div>
+    <div class="vrow">Leming 1987: how often the predicted change shows up<em class="no">Rarely over 20% of studies</em></div>
+    <div class="vrow">Some single studies: better self-concept or knowledge<em>Mixed</em></div>
+  </div>
+  <p>That doesn't make the game pointless. It's a good way to start an honest conversation. It just isn't a tested way to make anyone live by their values.</p>
+</div></section>
+
+<section class="band" id="critics"><div class="in">
+  <h2>The main criticism: it calls itself neutral but treats every value as taste</h2>
+  <div class="crit">
+    <div><h3>Relativism</h3><p>It puts honesty and liking pizza in the same category, and so quietly teaches that there's no moral right or wrong.</p></div>
+    <div><h3>Not neutral</h3><p>Whoever writes the cards and runs the debrief already shapes what counts as a good life.</p></div>
+    <div><h3>Privacy and pressure</h3><p>Children may reveal more than they mean to, and public bidding pushes shy players toward the crowd.</p></div>
+    <div><h3>Vague goals</h3><p>Without a clear end point, it's hard to tell whether a lesson worked at all.</p></div>
+  </div>
+</div></section>
+
+<section class="band" id="run"><div class="in">
+  <h2>Played well, the debrief matters more than the bidding</h2>
+  <p>If you run it with friends or a class, these questions work best afterwards:</p>
+  <ol class="steps">
+    <li>Which card did you not want, but bought? Why did you bid?</li>
+    <li>Which card did you want, but let go? What stopped you?</li>
+    <li>Are you happy with what you have? What would you do differently?</li>
+    <li>Where in real life do you bid out of fear of ending up with nothing?</li>
+    <li>How do your purchases match the way you actually spend your time?</li>
+  </ol>
+  <p>Let people pass without explaining, and talk about the panic out loud. The point is noticing, not winning.</p>
+  <a class="cta" href="../">Try it against seven bidders</a>
+</div></section>
+</main>
+
+<footer class="band foot"><div class="in">
+  <h2 style="font-size:22px">Sources</h2>
+  <ul>
+    <li><a href="https://revistas.unir.net/index.php/rep/en/article/download/182/351/666">Dabdoub (2021), Brief history of Values Clarification, Revista Española de Pedagogía</a></li>
+    <li><a href="https://howardkirschenbaum.com/works.htm">Howard Kirschenbaum, list of works</a></li>
+    <li><a href="https://scilit.com/publications/685c6a555ee1e9a34367f749dcf15397">Leming (1981), Journal of Moral Education, abstract</a></li>
+    <li><a href="https://www.ascd.org/el/articles/synthesis-of-research---in-search-of-effective-character-education">ASCD (1993), In search of effective character education</a></li>
+    <li><a href="https://blogs.cornell.edu/envirobaer/publications/teaching-values-in-the-schools-clarification-or-indoctrination/">Baer (1982), Clarification or indoctrination</a></li>
+    <li><a href="https://ej.naer.edu.tw/JTR/ccount/click.php?id=187">張鍠焜 (2015), 國小生活與倫理教科書德育課程觀之轉變, 教科書研究</a></li>
+    <li><a href="https://www.sessionlab.com/methods/values-auction">SessionLab, Values Auction</a></li>
+  </ul>
+  <p class="small" style="color:inherit;opacity:.8">Lockwood (1978) is cited through Dabdoub's summary. December 2026.</p>
+</div></footer>
+</body>
+</html>

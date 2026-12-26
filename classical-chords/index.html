@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classical chord page</title>
+<meta name="claude:search" content="A chord page for thirty famous classical pieces, from Greensleeves and Pachelbel's Canon to Debussy and Ravel. Each piece shows its key, a short chord progression as blocks that light up while a soft piano plays them, and a tap on any chord opens a beginner's explanation with its notes on a small keyboard. A timeline of music eras marks the composer's era, with notes on the piece and a row of pieces with a similar progression. Works like a pocket music-theory flashcard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#16171a,#f1efe9);--mut:light-dark(#62656c,#a3a29d);--line:light-dark(#e3e3e0,#2c2c2c);--card:light-dark(#f4f4f1,#1c1c1c);--gold:light-dark(#8a5f00,#e3b44f);--goldbg:light-dark(#c8901a,#d9a83a);--on:light-dark(#fff8e6,#2a2006);--soft:light-dark(#fbf3df,#2a2312)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+main{max-width:860px;margin:0 auto;padding:28px 18px 60px}
+h1{font:700 clamp(34px,7vw,50px)/1.05 "Cormorant Garamond",Georgia,serif;margin:0 0 10px}
+.who{font-size:17px;margin:0}.key{color:var(--mut);margin:2px 0 0}
+.tl{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));row-gap:4px;margin:22px 0 6px;font-size:13px;color:var(--mut)}
+.tl .lab{white-space:nowrap;justify-self:center;grid-row:1}
+.tl .lab.lo{grid-row:3}
+.tl .lab.first{justify-self:start}.tl .lab.last{justify-self:end}
+.tl .lab.on{color:var(--gold);font-weight:700}
+.tl .seg{grid-row:2;height:8px;background:var(--line);margin:0 1px}
+.tl .seg:first-of-type{border-radius:4px 0 0 4px}
+.tl .seg.end{border-radius:0 4px 4px 0}
+.tl .seg.on{background:var(--goldbg);height:12px;margin-top:-2px;border-radius:4px}
+.life{font-size:14px;color:var(--mut);margin:6px 0 26px}
+.life b{color:var(--ink);font-weight:600}
+.hint{font-size:14px;color:var(--mut);margin:0 0 8px}
+.prog{display:grid;grid-template-columns:repeat(auto-fit,minmax(86px,1fr));gap:10px;margin:0 0 10px}
+.blk{font:inherit;color:inherit;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:16px 8px 14px;text-align:center;background:var(--card);transition:background .15s,border-color .15s,transform .15s}
+.blk b{display:block;font:700 30px/1.1 "Cormorant Garamond",Georgia,serif}
+.blk span{display:block;font-size:16px;margin-top:4px}
+.blk i{display:block;font-size:12px;color:var(--mut);font-style:normal;margin-top:4px}
+.blk.sel{border-color:var(--goldbg);box-shadow:inset 0 0 0 1.5px var(--goldbg)}
+.blk.lit{background:var(--goldbg);border-color:var(--goldbg);color:var(--on);transform:translateY(-2px)}
+.blk.lit i{color:var(--on)}
+.blk:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.ex{background:var(--soft);border-radius:14px;padding:16px 18px 18px;margin:0 0 14px}
+.ex[hidden]{display:none}
+.ex h3{font:700 26px/1.1 "Cormorant Garamond",Georgia,serif;margin:0 0 2px}
+.ex .sub{color:var(--mut);margin:0 0 12px;font-size:15px}
+.ex dl{margin:0;display:grid;gap:10px}
+.ex dt{font-size:13px;font-weight:650;color:var(--gold)}
+.ex dd{margin:0}
+.kb{width:100%;max-width:420px;height:auto;display:block;margin:14px 0 6px}
+.kb .w{fill:#ffffff;stroke:#9a9a96;stroke-width:.5}
+.kb .w.sc{fill:#f7ecd2}
+.kb .k{fill:#1c1c1c}
+.kb .hit{fill:#e0a93a}
+.kb .root{fill:#8a5f00}
+.kb rect.now{fill:#ffd54a}
+.kb text{text-anchor:middle;font-family:system-ui,-apple-system,sans-serif}
+.kb .n{font-size:4.4px;fill:#8a6a2a}
+.kb .n.lt{fill:#f7ecd2}.kb .n.dk{fill:#2a2006}
+.kb .l{font-size:5.6px;font-weight:700}
+.kb .l.lt{fill:#fff8e6}.kb .l.dk{fill:#2a2006}.kb .l.up{fill:var(--ink)}
+.job{font-size:17px;margin:0 0 6px}
+.kbkey{font-size:14px;color:var(--mut);margin:0 0 12px}
+.more{margin:14px 0 0;border-bottom:0}
+.more summary{font-size:15px}
+.passage{color:var(--mut);font-size:14px;margin:0 0 18px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 14px}
+button.btn,a.btn{font:600 16px/1 system-ui,sans-serif;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.btn:focus-visible,summary:focus-visible,.sim a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn.gold{background:var(--goldbg);border-color:var(--goldbg);color:var(--on)}
+.conf{display:inline-block;font-size:14px;padding:4px 10px;border-radius:12px;background:var(--card);margin:0 0 20px}
+.conf b{color:var(--gold)}
+details{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:4px 0;margin:0 0 22px}
+summary{cursor:pointer;font-weight:650;min-height:44px;display:flex;align-items:center}
+details p{margin:0 0 12px}details h3{font-size:14px;color:var(--mut);margin:12px 0 2px;font-weight:600}
+.heard{color:var(--mut);font-size:14px;margin:-4px 0 22px}
+h2{font-size:17px;margin:0 0 10px}
+.sim{display:flex;gap:10px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.sim a{flex:0 0 190px;scroll-snap-align:start;background:var(--card);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.sim a b{display:block;font:700 19px/1.15 "Cormorant Garamond",Georgia,serif}
+.sim a span{display:block;font-size:13px;color:var(--mut);margin-top:4px}
+.foot{margin-top:28px;font-size:13px;color:var(--mut)}
+@media(prefers-reduced-motion:reduce){.blk{transition:none}.blk.lit{transform:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Loading…</h1>
+  <p class="who" id="who"></p>
+  <p class="key" id="key"></p>
+  <div class="tl" id="tl" aria-label="Music eras"></div>
+  <p class="life" id="life"></p>
+  <p class="hint">Tap a chord to see what it is and why it's there.</p>
+  <div class="prog" id="prog"></div>
+  <section class="ex" id="ex" hidden aria-live="polite"></section>
+  <p class="passage" id="passage"></p>
+  <div class="acts">
+    <button class="btn gold" id="play" type="button">▶ Play</button>
+    <a class="btn" id="spot" href="https://open.spotify.com" target="_blank" rel="noopener">Spotify</a>
+    <button class="btn" id="heardBtn" type="button">Heard it</button>
+    <button class="btn" id="next" type="button">Another</button>
+  </div>
+  <p class="heard" id="heard"></p>
+  <span class="conf" id="conf"></span>
+  <details id="more">
+    <summary>About the piece</summary>
+    <h3>When and why</h3><p id="about"></p>
+    <h3>Listen for</h3><p id="listen"></p>
+    <h3>Story</h3><p id="story"></p>
+    <h3>How sure the chords are</h3><p id="basis"></p>
+  </details>
+  <h2 id="simh">Similar progressions</h2>
+  <div class="sim" id="sim"></div>
+  <p class="foot">The progressions are short sketches of one passage, not full analyses. Pieces marked medium or low haven't been checked against a score yet. Era dates are rough, and eras overlap. Your "heard it" log stays in this browser.</p>
+</main>
+<script>
+{
+const ERAS=[["Medieval","about 500–1400"],["Renaissance","about 1400–1600"],["Baroque","about 1600–1750"],["Classical","about 1750–1820"],["Romantic","about 1820–1900"],["Impressionist","about 1890–1920"],["Modern","from about 1900"]];
+const $=id=>document.getElementById(id);
+const LET="CDEFGAB",NAT=[0,2,4,5,7,9,11];
+const QUAL={"":[[0,0],[2,4],[4,7]],"m":[[0,0],[2,3],[4,7]],"7":[[0,0],[2,4],[4,7],[6,10]],"m7":[[0,0],[2,3],[4,7],[6,10]],"maj7":[[0,0],[2,4],[4,7],[6,11]],"°7":[[0,0],[2,3],[4,6],[6,9]],"dim7":[[0,0],[2,3],[4,6],[6,9]]};
+const KIND={"":"Major chord: three notes, sounds bright and settled.","m":"Minor chord: three notes, sounds darker or sadder.","7":"Dominant seventh: a major chord plus a 4th note on top. It sounds tense and wants to move on.","m7":"Minor seventh: a minor chord plus a 4th note on top. Soft and mellow.","maj7":"Major seventh: a major chord plus a 4th note just below the octave. Dreamy and floating.","°7":"Diminished seventh: four notes stacked evenly. Very tense and unstable.","dim7":"Diminished seventh: four notes stacked evenly. Very tense and unstable."};
+let P=[],cur=null,ctx=null,timer=null,playing=false,sel=-1;
+const split=s=>s.split(/\s+[–…]\s+/);
+const acc=n=>n>0?"♯".repeat(n):n<0?"♭".repeat(-n):"";
+function pn(name){const m=name.match(/^([A-G])([♯#♭b]?)/);if(!m)return null;const a=m[2]==="♯"||m[2]==="#"?1:m[2]?-1:0;return{li:LET.indexOf(m[1]),pc:(NAT[LET.indexOf(m[1])]+a+12)%12}}
+function spell(li,pc){const d=((pc-NAT[li]+18)%12)-6;return LET[li]+acc(d)}
+function parse(sym){
+  const m=sym.trim().match(/^([A-G][♯#♭b]?)(maj7|m7|dim7|°7|m|7)?(?:\/([A-G][♯#♭b]?))?$/);
+  if(!m)return null;const r=pn(m[1]),q=m[2]||"",steps=QUAL[q];
+  const tones=steps.map(([ls,iv])=>{const li=(r.li+ls)%7,pc=(r.pc+iv)%12;return{li,pc,name:spell(li,pc)}});
+  const b=m[3]?pn(m[3]):r,bass=tones.find(t=>t.pc===b.pc)||{name:m[3],pc:b.pc};
+  const top=tones.map(t=>60+t.pc).sort((a,c)=>a-c);
+  return{q,tones,bass,bassIdx:tones.indexOf(bass),bassMidi:48+b.pc,top};
+}
+function keyOf(k){const m=k.match(/^([A-G][♯♭]?)\s+(major|minor)/);if(!m)return null;const t=pn(m[1]);return{name:m[1],li:t.li,pc:t.pc,minor:m[2]==="minor"}}
+const SC={maj:[0,2,4,5,7,9,11],min:[0,2,3,5,7,8,10]};
+const ORD=["1st","2nd","3rd","4th","5th","6th","7th"];
+function roman(tok){const m=tok.match(/^(N|VII|VI|IV|V|III|II|I|vii|vi|iv|v|iii|ii|i)(°|ø)?(maj7|7|6\/5|4\/3|4\/2|6\/4|6)?$/);if(!m)return null;
+  const base=m[1],deg=base==="N"?2:["I","II","III","IV","V","VI","VII"].indexOf(base.toUpperCase())+1;return{base,deg,upper:base===base.toUpperCase(),fig:m[3]||"",nea:base==="N"}}
+function job(r,k){
+  if(r.nea)return "A surprise. It's a major chord built on a lowered 2nd note, so it sounds dark and unexpected, and it leads straight into the tension chord (V).";
+  const minor=k&&k.minor;
+  switch(r.deg){
+    case 1:return "Home. This is the resting chord of the key: the music feels settled here, and pieces usually start and end on it.";
+    case 2:return "Getting ready. It sets up the tension chord (V), the way a run-up comes before a jump.";
+    case 3:return minor?"A brighter corner of the minor key. It uses the same notes as the key but sounds like a major key for a moment.":r.upper?"A bold color change. In a major key the chord on the 3rd note is normally minor, so a major one here sounds like the music has suddenly shifted.":"A link. It shares two notes with the home chord, so it moves smoothly between chords.";
+    case 4:return "Stepping away from home, gently. Going from IV back to I is the 'Amen' sound at the end of hymns.";
+    case 5:return "Tension. It pulls strongly back to the home chord, and your ear wants it to resolve."+(minor&&r.upper?" In a minor key it's made major on purpose (one note raised) so the pull home is stronger.":"");
+    case 6:return minor?"A warm, open chord. In a minor key it lifts the mood for a moment before moving on.":"Home's sadder twin. It shares two notes with the home chord, so it can stand in for home with a softer mood.";
+    case 7:return minor?"The chord one step below home. It sounds older and folk-like, and often leads somewhere bright or back home.":"The leading chord: very unstable, it wants to step up to home.";
+  }return "";
+}
+function figText(fig,c){
+  const inv=c?c.bassIdx:0,bn=c?c.bass.name:"",r0=c?c.tones[0].name:"",r7=c&&c.tones[3]?c.tones[3].name:"";
+  const s7={"7":`The 7 means a 4th note is added on top, seven letter names up from the root (${r0} up to ${r7}). It adds color and a pull toward the next chord.`,"maj7":`maj7 adds a 4th note (${r7}) just below the octave, which gives the chord a soft, dreamy shimmer.`,"6":`The 6 means the chord is turned over: its middle note (${bn}) goes in the bass instead of its root. Same chord, smoother bass line.`,"6/4":`The 6/4 means the chord is turned over twice: its top note (${bn}) goes in the bass. It often just decorates the chord around it.`,"6/5":`The 6/5 means a seventh chord with its 2nd note (${bn}) in the bass.`,"4/3":`The 4/3 means a seventh chord with its 3rd note (${bn}) in the bass.`,"4/2":`The 4/2 means a seventh chord with the added 7th (${bn}) in the bass, so the bass steps down smoothly.`};
+  if(s7[fig])return s7[fig];
+  if(c&&inv>0)return `The chord's root isn't in the bass here: ${bn} is, which keeps the bass line smooth.`;
+  return "No small numbers, so the chord sits in its plain form: its root is the lowest note.";
+}
+const SHORT={1:"Home. The music feels settled here.",2:"Getting ready. It leads toward the tension chord.",4:"A gentle step away from home.",5:"Tension. It wants to go back home."};
+function shortJob(r,k){
+  if(r.nea)return "A dark surprise that leads into tension.";
+  const m=k&&k.minor;if(SHORT[r.deg])return SHORT[r.deg];
+  if(r.deg===3)return m?"A brighter moment inside the minor key.":r.upper?"A bold, sudden change of color.":"A link chord that moves smoothly.";
+  if(r.deg===6)return m?"A warm, open moment before moving on.":"Home's sadder twin.";
+  if(r.deg===7)return m?"One step below home, with an old, folk sound.":"Very unstable. It wants to step up to home.";
+  return "";
+}
+function keyboard(c,k,rootPc){
+  const lo=48,hi=72,W=[0,2,4,5,7,9,11],lit=new Set([c.bassMidi,...c.top]),nm=new Map(c.tones.map(t=>[t.pc,t.name]));nm.set(c.bass.pc,c.bass.name);
+  const sc=k?(k.minor?SC.min:SC.maj):[],deg=new Map(sc.map((iv,i)=>[(k.pc+iv)%12,i+1])),xs={};
+  let w=0,wh="",bk="",lab="";
+  for(let m=lo;m<hi;m++){if(W.includes(m%12)){xs[m]=[w*10,10,44,true];w++}else xs[m]=[w*10-3.2,6.4,27,false]}
+  for(let m=lo;m<hi;m++){
+    const [x,wd,h,white]=xs[m],pc=m%12,on=lit.has(m),rt=on&&pc===rootPc,d=deg.get(pc),cx=x+wd/2;
+    const rect=`<rect data-m="${m}" class="${white?"w":"k"}${on?(rt?" root":" hit"):d&&white?" sc":""}" x="${x}" y="0" width="${wd}" height="${h}" rx="${white?1.5:1}"/>`;
+    if(white)wh+=rect;else bk+=rect;
+    if(d)lab+=`<text x="${cx}" y="${white?(on?32:40):9}" class="n${white?(rt?" lt":on?" dk":""):(on?(rt?" lt":" dk"):" lt")}">${d}</text>`;
+    if(on)lab+=`<text x="${cx}" y="${white?41:-2}" class="l${white?(rt?" lt":" dk"):" up"}">${esc(nm.get(pc)||"")}</text>`;
+  }
+  return `<svg class="kb" viewBox="0 -8 ${w*10} 52" role="img" aria-label="Piano keys. Chord notes: ${esc(c.tones.map(t=>t.name).join(", "))}">${wh}${bk}${lab}</svg>`;
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function outside(c,k){
+  if(!k)return "";const sc=k.minor?SC.min:SC.maj;
+  return c.tones.map(t=>{const d=((t.li-k.li+7)%7)+1,natPc=(k.pc+sc[d-1])%12;if(natPc===t.pc)return "";const up=(t.pc-natPc+12)%12===1;
+    return ` ${t.name} isn't in the scale: it's note ${d} (${spell(t.li,natPc)}) ${up?"raised":"lowered"} one key.`}).join("");
+}
+function flash(m){const r=document.querySelector(`#ex rect[data-m="${m}"]`);if(!r)return;r.classList.add("now");setTimeout(()=>r.classList.remove("now"),420)}
+function hear(c){
+  if(!audio())return;const seq=[c.bassMidi,...c.top],gap=320;
+  seq.forEach((m,j)=>setTimeout(()=>{flash(m);tone(m,ctx.currentTime+0.01,0.9,1)},j*gap));
+  setTimeout(()=>{seq.forEach(flash);chordSound(c,ctx.currentTime+0.02,1.6)},seq.length*gap+200);
+}
+function explain(i){
+  const ex=$("ex"),R=split(cur.r),C=split(cur.ch);
+  document.querySelectorAll(".blk").forEach((b,j)=>{b.classList.toggle("sel",j===i);b.setAttribute("aria-expanded",j===i?"true":"false")});
+  if(i<0){ex.hidden=true;return}
+  const t=tokOf(R[i]),r=roman(t.main),c=parse(C[i]||""),k=keyOf(cur.k);
+  const nx=i<R.length-1?tokOf(R[i+1]):null;
+  if(!r||!c){ex.innerHTML=`<h3>${esc(t.main||"…")}</h3><p class="sub">${esc(t.note||"")}</p><p class="job">The music moves through many passing chords here, too many to show as one block. Listen for how it slowly slides toward the next chord.</p>`;ex.hidden=false;return}
+  const k2=k?`${k.name} ${k.minor?"minor":"major"}`:cur.k,root=c.tones[0];
+  const rootDeg=k?((root.li-k.li+7)%7)+1:r.deg;
+  let degNote="";
+  if(k){if(r.nea)degNote=`${spell((k.li+1)%7,(k.pc+1)%12)}, a half step above home`;else{const sc=k.minor?SC.min:SC.maj;degNote=spell((k.li+r.deg-1)%7,(k.pc+sc[r.deg-1])%12)}}
+  const what=r.nea?`N stands for "Neapolitan". It's built on the note ${degNote}.`:`${r.base} is built on the ${ORD[r.deg-1]} note of the ${k2} scale (${degNote}). ${r.upper?"A capital numeral means a major chord.":"A small-letter numeral means a minor chord."}`;
+  const move=!nx?"It's the last chord of this passage.":nx.main?`Next it moves to ${nx.main}.`:`Next comes a ${nx.note}.`;
+  const legend=`Numbers 1–7 are the notes of the ${k2} scale. The dark gold key is the root, ${root.name} (note ${rootDeg}); the other gold keys complete the chord.${outside(c,k)}${c.bass.pc===root.pc?"":c.bassIdx<0?` The lowest note, ${c.bass.name}, is held underneath the chord.`:` The lowest note is ${c.bass.name}, so the chord is turned over.`}`;
+  ex.innerHTML=`<h3>${esc(t.main)} · ${esc(C[i])}</h3><p class="sub">Chord ${i+1} of ${R.length} in ${esc(k2)}${t.note?" · "+esc(t.note):""}</p>
+  <p class="job">${esc(shortJob(r,k))}</p>
+  ${keyboard(c,k,root.pc)}<p class="kbkey">${esc(legend)}</p>
+  <button class="btn gold" type="button" id="one">▶ Hear it, note by note</button>
+  <details class="more"><summary>More about this chord</summary><dl>
+  <dt>What the numeral means</dt><dd>${esc(what)}</dd>
+  <dt>The small marks</dt><dd>${esc(figText(r.fig,c))}</dd>
+  <dt>The notes</dt><dd>${esc(c.tones.map(x=>x.name).join(" – "))}. ${esc(KIND[c.q]||"")}</dd>
+  <dt>Its job here</dt><dd>${esc(job(r,k))} ${esc(move)}</dd></dl></details>`;
+  ex.hidden=false;$("one").addEventListener("click",()=>hear(c));
+}
+function tokOf(t){const m=t.match(/^(.*?)\s*\((.*)\)\s*$/);return m?{main:m[1],note:m[2]}:{main:t,note:""}}
+const heardKey="classical-heard";
+function getHeard(){try{return JSON.parse(localStorage.getItem(heardKey)||"[]")}catch(e){return[]}}
+function fmt(ms){return new Date(ms).toLocaleDateString(undefined,{month:"short",day:"numeric"})}
+function showHeard(){const h=getHeard().filter(x=>x.id===cur.id);$("heard").textContent=h.length?`Heard ${h.length} time${h.length>1?"s":""}, last on ${fmt(h[h.length-1].at)}`:"Not marked as heard yet"}
+function timeline(p){
+  const tl=$("tl");tl.innerHTML="";
+  ERAS.forEach(([n],i)=>{const l=document.createElement("span");l.className="lab"+(i%2?" lo":"")+(i===0?" first":"")+(i===ERAS.length-1?" last":"")+(n===p.e?" on":"");l.style.gridColumn=i+1;l.textContent=n;tl.append(l)});
+  ERAS.forEach(([n],i)=>{const s=document.createElement("span");s.className="seg"+(n===p.e?" on":"")+(i===ERAS.length-1?" end":"");s.style.gridColumn=i+1;tl.append(s)});
+  const era=ERAS.find(e=>e[0]===p.e),life=$("life");life.innerHTML="";
+  const b=document.createElement("b");b.textContent=p.b?`${p.c}, ${p.b}–${p.d}`:p.c;life.append(b,` · ${p.e} era, ${era?era[1]:""}`);
+}
+function render(id){
+  stop();cur=P.find(p=>p.id===id)||P[0];const p=cur;
+  document.title=p.t+" · chords";
+  $("title").textContent=p.t;
+  $("who").textContent=p.c+(p.b?` (${p.b}–${p.d})`:"");
+  $("key").textContent=p.k+" · "+p.e;
+  timeline(p);
+  const R=split(p.r),C=split(p.ch);
+  $("prog").innerHTML="";
+  R.forEach((r,i)=>{const a=tokOf(r),d=document.createElement("button");d.type="button";d.className="blk";d.setAttribute("aria-expanded","false");
+    const b=document.createElement("b");b.textContent=a.main||"…";const s=document.createElement("span");s.textContent=C[i]||"";
+    d.append(b,s);if(a.note){const n=document.createElement("i");n.textContent=a.note;d.append(n)}
+    d.addEventListener("click",()=>{sel=sel===i?-1:i;explain(sel)});$("prog").append(d)});
+  sel=-1;explain(-1);
+  $("passage").textContent="Passage: "+p.p;
+  $("spot").href="https://open.spotify.com/search/"+encodeURIComponent(p.sp);
+  $("conf").innerHTML="";const cb=document.createElement("b");cb.textContent=p.cf+" confidence";$("conf").append(cb," · not yet checked against a score");
+  for(const k of["about","listen","story","basis"])$(k).textContent=p[k];
+  const sim=P.filter(x=>x.f===p.f&&x.id!==p.id);
+  $("sim").innerHTML="";
+  sim.forEach(x=>{const a=document.createElement("a");a.href="#piece-"+x.id;const b=document.createElement("b");b.textContent=x.t;const s=document.createElement("span");s.textContent=x.c+" · "+x.r;a.append(b,s);$("sim").append(a)});
+  $("simh").textContent="Similar progressions ("+p.f+")";
+  showHeard();
+}
+function audio(){try{ctx=ctx||new (window.AudioContext||window.webkitAudioContext)();ctx.resume();return true}catch(e){$("play").textContent="Sound blocked";return false}}
+function tone(m,t,dur,lvl,out){
+  if(!out){out=ctx.createGain();out.gain.value=0.16;out.connect(ctx.destination)}
+  const f=440*2**((m-69)/12);
+  for(const [type,amp] of [["triangle",1],["sine",0.5]]){const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(lvl*amp,t+0.015);g.gain.exponentialRampToValueAtTime(0.001,t+dur*1.4);
+    o.connect(g).connect(out);o.start(t);o.stop(t+dur*1.5)}
+}
+function chordSound(c,t,dur){
+  const out=ctx.createGain();out.gain.value=0.16;out.connect(ctx.destination);
+  [c.bassMidi,...c.top].forEach((m,i)=>tone(m,t,dur,i===0?1.1:0.75,out));
+}
+function stop(){playing=false;clearTimeout(timer);document.querySelectorAll(".blk").forEach(b=>b.classList.remove("lit"));$("play").textContent="▶ Play"}
+function play(){
+  if(playing){stop();return}
+  if(!audio())return;
+  playing=true;$("play").textContent="■ Stop";
+  const C=split(cur.ch),blks=[...document.querySelectorAll(".blk")],dur=1.15;let i=0;
+  const step=()=>{if(!playing)return;blks.forEach(b=>b.classList.remove("lit"));
+    if(i>=blks.length){stop();return}
+    blks[i].classList.add("lit");const c=parse(C[i]||"");if(c)chordSound(c,ctx.currentTime+0.02,dur);
+    i++;timer=setTimeout(step,dur*1000)};
+  step();
+}
+$("play").addEventListener("click",play);
+$("next").addEventListener("click",()=>{let n;do{n=P[Math.floor(Math.random()*P.length)].id}while(n===cur.id);location.hash="piece-"+n});
+$("heardBtn").addEventListener("click",()=>{const h=getHeard();h.push({id:cur.id,title:cur.t,at:Date.now()});try{localStorage.setItem(heardKey,JSON.stringify(h))}catch(e){}showHeard()});
+function route(){const m=location.hash.match(/^#piece-(\d+)$/);if(m)render(+m[1]);else{const n=P[Math.floor(Math.random()*P.length)].id;history.replaceState(null,"","#piece-"+n);render(n)}window.scrollTo(0,0)}
+addEventListener("hashchange",route);
+addEventListener("claude:export",e=>e.detail.setRows("#sim",P.map(p=>({Title:p.t,Composer:p.c,Key:p.k,Era:p.e,Progression:p.r,Chords:p.ch,Confidence:p.cf}))));
+fetch("pieces.json").then(r=>r.json()).then(d=>{P=d;route()}).catch(()=>{$("title").textContent="Couldn't load the pieces"});
+}
+</script>
+</body>
+</html>

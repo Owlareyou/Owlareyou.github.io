@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chord map in C</title>
+<meta name="claude:search" content="An interactive map of chords in the key of C, drawn as glowing circles joined by arrows on a dark background. Tap a chord to see its notes on a piano keyboard and hear it; tap an arrow to see which notes move and a plain explanation of why the change works. Covers the seven chords of the key, secondary dominants and borrowed chords, like a harmony flowchart or chord progression map.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#07080d;--panel:#11131c;--line:#2a2d3c;--ink:#ebe9f3;--mute:#9a98ab;--gold:#ffd76a;--maj:#ff6b7f;--min:#3fd6c8;--dim:#b892ff;--sec:#ffb547;--bor:#6fa6ff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Sora,system-ui,sans-serif;overflow-x:clip}
+h1,h2{line-height:1.08;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,path:focus-visible,g:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1240px;margin:auto;padding:20px 16px 4px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(28px,5vw,44px)}
+header p{margin:6px 0 0;color:var(--mute);max-width:60ch}
+#snd{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:10px 16px;min-height:44px}
+main{max-width:1240px;margin:auto;padding:8px 16px 32px;display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:start}#info{position:sticky;top:16px}}
+#mapw{background:radial-gradient(circle at 50% 50%,#1a1608 0,var(--bg) 55%);border-radius:20px}
+#map{width:100%;height:auto;display:block;touch-action:manipulation}
+.keyrow{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute);padding:4px 8px 10px;justify-content:center}
+.keyrow i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.node{cursor:pointer}
+.node circle{transition:filter .2s}
+.node text{font-weight:700;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+.edge{fill:none;stroke:#5b5a6e;stroke-width:1.6;transition:stroke .2s,opacity .2s}
+.hit{fill:none;stroke:transparent;stroke-width:18;cursor:pointer}
+.fade .edge{opacity:.25}.fade .node{opacity:.45}
+.fade .edge.on{opacity:1;stroke:var(--gold);stroke-width:3.2;filter:url(#glow)}
+.fade .node.on{opacity:1}
+.node.on circle{filter:url(#glow)}
+</style>
+<header>
+  <div>
+    <h1>Chord map in C</h1>
+    <p>Tap a chord to see it on a piano. Tap an arrow to see why the move works.</p>
+  </div>
+  <button id="snd" aria-pressed="true">Sound on</button>
+</header>
+<main>
+  <section id="mapw">
+    <svg id="map" viewBox="0 0 600 600" role="img" aria-label="Chord map">
+      <defs>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#7d7b92"/></marker>
+        <marker id="arOn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 1 9 5 0 9z" fill="#ffd76a"/></marker>
+      </defs>
+      <g id="edges"></g><g id="nodes"></g>
+    </svg>
+    <div class="keyrow">
+      <span><i style="background:var(--gold)"></i>Home</span>
+      <span><i style="background:var(--maj)"></i>Major</span>
+      <span><i style="background:var(--min)"></i>Minor</span>
+      <span><i style="background:var(--dim)"></i>Diminished</span>
+      <span><i style="background:var(--sec)"></i>Lead-in (secondary dominant)</span>
+      <span><i style="background:var(--bor)"></i>Borrowed from C minor</span>
+    </div>
+  </section>
+
+<style>
+#info{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+#info h2{font-size:clamp(30px,4.5vw,42px)}
+.tag{display:inline-block;font-size:13px;border-radius:999px;padding:3px 10px;margin:8px 0 4px;border:1px solid currentColor}
+.notes{font-size:15px;color:var(--mute);margin:6px 0 0}
+.notes b{color:var(--ink)}
+.pi{margin:14px 0 4px}
+.pi svg{width:100%;height:auto;display:block}
+.lbl{font-size:13px;color:var(--mute);margin:12px 0 2px}
+.why{font-size:17px;margin:14px 0 0}
+.moves{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px}
+.moves li{background:#181b27;border-radius:10px;padding:8px 12px;font-size:15px}
+.moves .k{color:var(--gold);font-weight:600}
+.play{margin-top:16px;border:0;border-radius:999px;background:var(--gold);color:#1b1500;font-weight:700;padding:10px 20px;min-height:44px}
+.next{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.next button{border:1px solid var(--line);background:#181b27;border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+</style>
+  <aside id="info" aria-live="polite"></aside>
+</main>
+
+<script>
+{
+const NOTE={C:0,'C#':1,Db:1,D:2,'D#':3,Eb:3,E:4,F:5,'F#':6,Gb:6,G:7,'G#':8,Ab:8,A:9,'A#':10,Bb:10,B:11};
+const COL={tonic:'var(--gold)',maj:'var(--maj)',min:'var(--min)',dim:'var(--dim)',sec:'var(--sec)',bor:'var(--bor)'};
+const KIND={tonic:'Home chord',maj:'Major chord',min:'Minor chord',dim:'Diminished chord',sec:'Lead-in chord (secondary dominant)',bor:'Borrowed chord'};
+// id, label, kind, notes, roman, angle (deg, 0 = up), radius, description
+const C=[
+['C','C','tonic',['C','E','G'],'I',0,0,'Home base. Every other chord on the map is, in some way, a trip away from C and back. Bright and settled.'],
+['F','F','maj',['F','A','C'],'IV',330,150,'Warm, open, “moving away from home.” Often sets up G, or goes straight back to C.'],
+['G','G','maj',['G','B','D'],'V',270,150,'The tension chord. Its B sits a half step under C, so it pulls hard toward home. Add F to make G7 for even more pull.'],
+['Dm','Dm','min',['D','F','A'],'ii',210,150,'The classic “setup” chord. It shares F and A with F major and loves to move to G.'],
+['Am','Am','min',['A','C','E'],'vi',150,150,'C’s sad cousin (the “relative minor”). It shares two notes with C, so they swap easily.'],
+['Em','Em','min',['E','G','B'],'iii',90,150,'Soft and in-between. It shares two notes with C and two with G.'],
+['Bdim','B°','dim',['B','D','F'],'vii°',30,150,'Tense and unstable. It holds the two notes that most want to resolve (B → C, F → E). Works like G7 without the G.'],
+['A7','A7','sec',['A','C#','E','G'],'V of ii',182,250,'Not really in C: the C# is borrowed. C# is a half step under D, so A7 points straight at Dm.'],
+['B7','B7','sec',['B','D#','F#','A'],'V of iii',62,250,'The D# is a half step under E, so B7 points at Em.'],
+['C7','C7','sec',['C','E','G','Bb'],'V of IV',302,250,'C with a Bb added. That one note turns home into a launchpad aimed at F.'],
+['D7','D7','sec',['D','F#','A','C'],'V of V',242,250,'F# is a half step under G, so D7 points at G. Called “five of five.”'],
+['E7','E7','sec',['E','G#','B','D'],'V of vi',122,250,'G# is a half step under A, so E7 points at Am. Very common in pop and jazz.'],
+['Fm','Fm','bor',['F','Ab','C'],'iv',350,255,'F with its A lowered to Ab. Borrowed from C minor; it sounds wistful and nostalgic.'],
+['Bb','B♭','bor',['Bb','D','F'],'♭VII',18,255,'Borrowed from C minor. A rock and film favorite that heads home without using G.'],
+['Ab','A♭','bor',['Ab','C','Eb'],'♭VI',40,195,'Borrowed from C minor. A big, cinematic color shift.']
+].map(([id,label,kind,notes,rn,a,r,desc])=>{const t=a*Math.PI/180;return{id,label,kind,notes,rn,desc,x:300+r*Math.sin(t),y:300-r*Math.cos(t),r:kind==='tonic'?40:kind==='sec'||kind==='bor'?26:32}});
+const N=Object.fromEntries(C.map(c=>[c.id,c]));
+
+const E=[
+['G','C','V → I: the strongest way home. G’s B sits a half step below C and slides up into it, and your ear expects it. Most songs end this way.'],
+['F','C','IV → I: the “Amen” ending. C is in both chords, so the change feels like settling down rather than snapping shut. Gentler than G → C.'],
+['C','F','I → IV: leaving home. C stays put while E and G each move up a little, so the change is smooth and warm.'],
+['C','G','I → V: building tension. G is in both chords, and the new B creates a pull back toward C.'],
+['C','Am','I → vi: same mood, darker shade. C and E stay; only G moves up one step to A.'],
+['Am','F','vi → IV: A and C stay, and E slides up a half step to F. This is the back half of the famous C–G–Am–F pop loop.'],
+['F','G','IV → V: every note steps up together. That lift sets up the return to C.'],
+['Dm','G','ii → V: the root drops a fifth (D to G), the strongest root move there is. Played as ii–V–I, it is the backbone of jazz.'],
+['Am','Dm','vi → ii: another drop by a fifth. It is one link in the chain Am → Dm → G → C, where each step falls a fifth.'],
+['Em','Am','iii → vi: a drop by a fifth again, so the chain starts even further back. Em → Am → Dm → G → C.'],
+['C','Em','I → iii: E and G stay, and C steps down to B. A soft, subtle change.'],
+['Bdim','C','vii° → I: B rises to C and F falls to E, both by a half step. The pull is like G7’s, but lighter.'],
+['G','Am','V → vi: the “deceptive” move. Your ear expects C, but the bass goes to A. B still rises to C, so it resolves, just to a surprise chord.'],
+['A7','Dm','A7 → Dm: C# is a half step below D and pulls into it, the same way B pulls into C. A7 acts as Dm’s own “V.”'],
+['B7','Em','B7 → Em: D# is a half step below E and pulls into it. A dramatic way to land on Em.'],
+['C7','F','C7 → F: Bb wants to fall to A and E wants to rise to F. C7 is to F what G7 is to C.'],
+['D7','G','D7 → G: F# is a half step below G and pulls up into it. A brighter, stronger approach to G than Dm.'],
+['E7','Am','E7 → Am: G# is a half step below A and pulls up into it. This makes Am sound like a home of its own.'],
+['Am','A7','Am → A7: same root. Raise C to C# (and add G), and Am turns into an arrow pointing at Dm.'],
+['Em','E7','Em → E7: same root. Raise G to G# (and add D), and Em becomes an arrow pointing at Am.'],
+['Dm','D7','Dm → D7: same root. Raise F to F# (and add C), and Dm becomes an arrow pointing at G.'],
+['Bdim','B7','B° → B7: same root. Raise D and F to D# and F#, and the tense B° becomes a strong arrow at Em.'],
+['C','C7','C → C7: just add Bb. One note turns “home” into “about to leave for F.”'],
+['F','Fm','IV → iv: A drops a half step to Ab. One tiny move turns warm into wistful.'],
+['Fm','C','iv → I: Ab sinks to G as you land home. A bittersweet ending, common in Beatles songs and film scores.'],
+['C','Ab','I → ♭VI: C stays while E slips down to Eb and G nudges up to Ab. A sudden, cinematic shift in color.'],
+['Ab','Bb','♭VI → ♭VII: the whole chord steps up together, both borrowed. It builds like a heroic climb.'],
+['Bb','C','♭VII → I: everything steps up into home without using G. It sounds triumphant rather than tense-then-relieved (think the video-game “level clear” ending).']
+].map(([a,b,why],i)=>({i,a,b,why}));
+
+const svg=document.getElementById('map'),gE=document.getElementById('edges'),gN=document.getElementById('nodes'),info=document.getElementById('info');
+
+// route each edge as a gentle curve that avoids other nodes
+function curve(a,b,k){const mx=(a.x+b.x)/2,my=(a.y+b.y)/2,dx=b.x-a.x,dy=b.y-a.y;return{cx:mx-dy*k,cy:my+dx*k}}
+function pt(a,b,c,t){const u=1-t;return[u*u*a.x+2*u*t*c.cx+t*t*b.x,u*u*a.y+2*u*t*c.cy+t*t*b.y]}
+function route(e){
+  const a=N[e.a],b=N[e.b],pair=E.some(f=>f.a===e.b&&f.b===e.a);let best=null;
+  for(const k of pair?[.16,.28,.4]:[.08,-.08,.2,-.2,.32,-.32,.45,-.45]){
+    const c=curve(a,b,k);let ok=true;
+    for(let t=.05;t<.96;t+=.03){const[x,y]=pt(a,b,c,t);for(const n of C){if(n===a||n===b)continue;if(Math.hypot(x-n.x,y-n.y)<n.r+8){ok=false;break}}if(!ok)break}
+    if(ok){best=c;break}
+  }
+  best=best||curve(a,b,pair?.16:.08);
+  const P=[];for(let t=0;t<=1.0001;t+=.02){const[x,y]=pt(a,b,best,t);if(Math.hypot(x-a.x,y-a.y)>a.r+3&&Math.hypot(x-b.x,y-b.y)>b.r+5)P.push([x,y])}
+  return 'M'+P.map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' L');
+}
+gE.innerHTML=E.map(e=>{const d=route(e);return`<path class="edge" id="e${e.i}" d="${d}" marker-end="url(#ar)"/><path class="hit" data-e="${e.i}" d="${d}" tabindex="0" role="button" aria-label="${N[e.a].label} to ${N[e.b].label}"/>`}).join('');
+gN.innerHTML=C.map(c=>`<g class="node" id="n-${c.id}" data-n="${c.id}" tabindex="0" role="button" aria-label="${c.label} chord"><circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${c.r}" fill="#0d0f17" stroke="${COL[c.kind]}" stroke-width="${c.kind==='tonic'?3:2}"/><text x="${c.x.toFixed(1)}" y="${c.y.toFixed(1)}" fill="${COL[c.kind]}" font-size="${c.kind==='tonic'?28:c.r>28?21:16}">${c.label}</text></g>`).join('');
+
+// piano
+const pcs=c=>c.notes.map(n=>NOTE[n]);
+function voicing(c){let prev=-1;return pcs(c).map((p,i)=>{let m=48+p;if(i)while(m<=prev)m+=12;prev=m;return m})}
+const WHITE=[0,2,4,5,7,9,11],BLKX={1:1,3:2,6:4,8:5,10:6};
+function piano(c,color){
+  const on=new Map(voicing(c).map((m,i)=>[m,c.notes[i]]));
+  let w='',b='';
+  for(let o=0;o<2;o++){
+    WHITE.forEach((p,i)=>{const m=48+o*12+p,x=(o*7+i)*20,h=on.has(m);w+=`<rect x="${x+.5}" y=".5" width="19" height="84" rx="3" fill="${h?color:'#f1eff6'}" stroke="#0b0c12"/>`+(h?`<text x="${x+10}" y="74" font-size="9" font-weight="700" text-anchor="middle" fill="#111">${on.get(m)}</text>`:'')});
+    for(const p in BLKX){const m=48+o*12+ +p,x=(o*7+BLKX[p])*20-6,h=on.has(m);b+=`<rect x="${x}" y=".5" width="12" height="52" rx="2" fill="${h?color:'#1a1b22'}" stroke="#0b0c12"/>`+(h?`<text x="${x+6}" y="44" font-size="7" font-weight="700" text-anchor="middle" fill="#111">${on.get(m)}</text>`:'')}
+  }
+  return`<svg viewBox="0 0 281 86" role="img" aria-label="Piano showing ${c.notes.join(', ')}">${w}${b}</svg>`;
+}
+
+// what moves between two chords
+function moves(a,b){
+  const tb=b.notes.map(n=>[n,NOTE[n]]),out=[];
+  a.notes.forEach(n=>{const p=NOTE[n];let best=null;for(const[m,q]of tb){let d=((q-p)%12+12)%12;if(d>6)d-=12;if(!best||Math.abs(d)<Math.abs(best[1]))best=[m,d]}
+    const[m,d]=best,s=Math.abs(d);
+    out.push(d===0?`<span class="k">${n}</span> stays`:`<span class="k">${n} → ${m}</span> ${d>0?'up':'down'} ${s===1?'a half step':s===2?'a whole step':s+' half steps'}`)});
+  return out.map(x=>`<li>${x}</li>`).join('');
+}
+
+// sound
+let AC=null,sound=true;
+// iPhones mute Web Audio when the ring/silent switch is on. Asking for a "playback" session
+// (and keeping a silent <audio> element playing) lets the chords sound like music apps do.
+let unlocked=false;
+function unlock(){
+  if(unlocked)return;unlocked=true;
+  try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  try{const r=8000,n=r/10,b=new ArrayBuffer(44+n*2),v=new DataView(b),w=(o,s)=>[...s].forEach((ch,i)=>v.setUint8(o+i,ch.charCodeAt(0)));
+    w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,r,true);v.setUint32(28,r*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+    const a=new Audio(URL.createObjectURL(new Blob([b],{type:'audio/wav'})));a.loop=true;a.setAttribute('playsinline','');a.play().catch(()=>{})}catch(e){}
+}
+function tone(m,t0,vel){
+  const f=440*2**((m+12-69)/12),g=AC.createGain(),lp=AC.createBiquadFilter();
+  lp.type='lowpass';lp.frequency.setValueAtTime(Math.min(6000,f*8),t0);lp.frequency.exponentialRampToValueAtTime(Math.max(400,f*2),t0+1.2);
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vel,t0+.008);g.gain.exponentialRampToValueAtTime(vel*.35,t0+.35);g.gain.exponentialRampToValueAtTime(.0005,t0+2.2);
+  [['triangle',1,1],['sine',2,.35],['sine',3,.12]].forEach(([type,h,amp])=>{const o=AC.createOscillator(),og=AC.createGain();o.type=type;o.frequency.value=f*h;og.gain.value=amp;o.connect(og).connect(lp);o.start(t0);o.stop(t0+2.3)});
+  lp.connect(g).connect(AC.destination);
+}
+function play(c,when=0){
+  if(!sound)return;
+  try{unlock();AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state!=='running')AC.resume();
+    const t0=AC.currentTime+.03+when,v=voicing(c);
+    tone(v[0]-12,t0,.09); // bass note an octave down
+    v.forEach((m,i)=>tone(m,t0+i*.025,.08))}catch(e){}
+}
+document.getElementById('snd').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'Sound on':'Sound off';e.currentTarget.setAttribute('aria-pressed',sound)};
+
+let state={type:'n',id:'C'};
+function light(nodes,edges){
+  svg.classList.add('fade');
+  svg.querySelectorAll('.on').forEach(x=>x.classList.remove('on'));
+  nodes.forEach(id=>document.getElementById('n-'+id).classList.add('on'));
+  edges.forEach(i=>{const p=document.getElementById('e'+i);p.classList.add('on');p.setAttribute('marker-end','url(#arOn)')});
+  svg.querySelectorAll('.edge:not(.on)').forEach(p=>p.setAttribute('marker-end','url(#ar)'));
+}
+function showNode(id,snd){
+  const c=N[id],col=COL[c.kind],out=E.filter(e=>e.a===id),inn=E.filter(e=>e.b===id);
+  state={type:'n',id};
+  light([id,...out.map(e=>e.b),...inn.map(e=>e.a)],[...out,...inn].map(e=>e.i));
+  info.innerHTML=`<h2 style="color:${col}">${c.label}</h2>
+  <span class="tag" style="color:${col}">${c.rn} · ${KIND[c.kind]}</span>
+  <div class="pi">${piano(c,col)}</div>
+  <p class="notes">Notes: <b>${c.notes.join(' – ')}</b></p>
+  <p class="why">${c.desc}</p>
+  ${out.length?`<p class="lbl">Where it likes to go</p><div class="next">${out.map(e=>`<button data-e="${e.i}">${c.label} → ${N[e.b].label}</button>`).join('')}</div>`:''}
+  ${inn.length?`<p class="lbl">How you get here</p><div class="next">${inn.map(e=>`<button data-e="${e.i}">${N[e.a].label} → ${c.label}</button>`).join('')}</div>`:''}
+  <button class="play" data-p="n">Play ${c.label}</button>`;
+  if(snd)play(c);
+}
+function showEdge(i,snd){
+  const e=E[i],a=N[e.a],b=N[e.b];
+  state={type:'e',id:i};
+  light([e.a,e.b],[i]);
+  info.innerHTML=`<h2><span style="color:${COL[a.kind]}">${a.label}</span> → <span style="color:${COL[b.kind]}">${b.label}</span></h2>
+  <span class="tag" style="color:var(--gold)">${a.rn} → ${b.rn}</span>
+  <p class="why">${e.why}</p>
+  <p class="lbl">What each note does</p><ul class="moves">${moves(a,b)}</ul>
+  <p class="lbl">From: ${a.label} (${a.notes.join(' ')})</p><div class="pi">${piano(a,COL[a.kind])}</div>
+  <p class="lbl">To: ${b.label} (${b.notes.join(' ')})</p><div class="pi">${piano(b,COL[b.kind])}</div>
+  <div class="next"><button data-n="${e.a}">About ${a.label}</button><button data-n="${e.b}">About ${b.label}</button></div>
+  <button class="play" data-p="e">Play ${a.label} → ${b.label}</button>`;
+  if(snd){play(a);play(b,1)}
+}
+function act(t){
+  const el=t.closest('[data-n],[data-e],[data-p]');if(!el)return;
+  if(el.dataset.p){if(state.type==='n')play(N[state.id]);else{const e=E[state.id];play(N[e.a]);play(N[e.b],1)}return}
+  if(el.dataset.n)showNode(el.dataset.n,true);else showEdge(+el.dataset.e,true);
+}
+document.addEventListener('click',e=>act(e.target));
+svg.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act(e.target)}});
+
+const start=d=>{d&&d.type==='e'&&E[d.id]?showEdge(d.id,false):showNode(d&&d.type==='n'&&N[d.id]?d.id:'C',false)};
+window.claude?.hot?.snapshot(()=>state);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

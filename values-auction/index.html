@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>競標人生 values auction</title>
+<meta name="claude:search" content="A six-minute values auction game in English or Traditional Chinese. You bid on life cards in sealed envelopes and on an open floor against five computer bidders, make quick this-or-that choices, and decide what you would never sell. At the end a mirror page maps your choices onto a circle of nine values and shows how you play under pressure. Calm paper look with bidding paddles. Also called 競標人生 or 價值拍賣.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ecebe6,#1c1b19);--ink:light-dark(#2a2825,#ebe7df);--mute:light-dark(#6f6a62,#a29b90);
+--paper:light-dark(#fbfaf7,#272522);--line:light-dark(#d6d2c9,#3b3833);--kraft:light-dark(#c8b597,#6f6350);--kink:light-dark(#2f271c,#f4ece0);
+--acc:light-dark(#8e1f2c,#de7480);--accbg:light-dark(#f3e4e3,#3a2326)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+a{color:var(--acc)}
+.wrap{max-width:560px;margin:0 auto;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 40px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding-bottom:10px}
+header h1{font-size:16px;font-weight:500;margin:0}
+.lang{min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--paper);font-size:14px}
+.prog{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:14px}
+.prog i{height:4px;border-radius:2px;background:var(--line)}
+.prog i.on{background:var(--ink)}.prog i.now{background:var(--acc)}
+.hide{display:none!important}
+h2{font-size:32px;line-height:1.08;font-weight:500;margin:10px 0 10px}
+.act{font-size:14px;color:var(--mute);margin:0}
+.act b{color:var(--ink);font-weight:500}
+p{margin:0 0 12px}
+.mute{color:var(--mute)}.small{font-size:13px;color:var(--mute)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 22px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:500}
+.btn:disabled{opacity:.35;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.red{background:var(--acc);color:#fff}
+.btn.wide{width:100%}
+.chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 16px}
+.chip{min-height:54px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--paper);line-height:1.2;text-align:center}
+.chip small{display:block;font-size:12px;color:var(--mute);margin-top:2px}
+.chip[aria-pressed=true]{border-color:var(--acc);background:var(--accbg)}
+.steps{list-style:none;padding:0;margin:12px 0;display:grid;gap:6px}
+.steps li{padding:10px 14px;background:var(--paper);border-radius:10px;border:1px solid var(--line);font-size:15px}
+.steps b{font-weight:500}
+.stage{position:relative;margin-top:12px;padding:16px;background:var(--kraft);border-radius:14px}
+.deck{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--kink);margin-bottom:10px}
+.card{position:relative;background:var(--paper);border-radius:10px;padding:18px 18px 16px;min-height:150px;box-shadow:0 2px 0 rgba(0,0,0,.08),0 10px 24px -12px rgba(0,0,0,.35)}
+.card .zh{font-size:21px;line-height:1.45;font-weight:500;margin:4px 0 6px}
+.card .sub{font-size:15px;color:var(--mute);margin:0}
+.flip{animation:flip .4s ease}
+@keyframes flip{from{transform:rotateY(80deg)}to{transform:none}}
+.stamp{position:absolute;right:12px;bottom:12px;transform:rotate(-8deg);border:2px solid var(--acc);color:var(--acc);border-radius:6px;padding:1px 10px;font-weight:700;background:var(--paper)}
+.price{display:flex;justify-content:space-between;align-items:flex-end;margin-top:12px;color:var(--kink)}
+.price .v{font-size:44px;font-weight:500;line-height:1}
+.price .v small{font-size:17px;font-weight:400}
+.price .who{text-align:right;font-size:14px}.price .who b{display:block;font-size:18px;font-weight:500}
+.clock{height:6px;border-radius:3px;background:rgba(0,0,0,.12);margin-top:12px;overflow:hidden}
+.clock b{display:block;height:100%;background:var(--acc);transition:width .6s linear}
+.room{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 4px;text-align:center}
+.bidder{position:relative;padding-top:24px}
+.bub{position:absolute;top:0;left:50%;transform:translateX(-50%);font-size:12px;background:var(--ink);color:var(--bg);border-radius:6px;padding:1px 6px;white-space:nowrap}
+.pad{display:block;margin:0 auto;width:40px;height:60px;transition:transform .25s}
+.bidder.up .pad{transform:translateY(-8px) rotate(-6deg)}
+.bidder.lead .pad circle{stroke:var(--acc);stroke-width:3}
+.bidder .nm{font-size:13px;line-height:1.2}
+.bidder .mn{font-size:12px;color:var(--mute)}
+.ctl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ctl .btn{padding:0 4px;border-radius:12px;min-height:56px;font-size:17px}
+.hint{min-height:24px;font-size:14px;color:var(--mute);margin-top:8px;text-align:center}
+/* sealed */
+.env{margin-top:12px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:14px}
+.env .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.step{width:56px;height:56px;border-radius:50%;border:1px solid var(--line);font-size:26px;line-height:1}
+.amt{font-size:42px;font-weight:500;text-align:center;line-height:1.1}
+.amt small{font-size:16px;font-weight:400}
+.quick{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.quick button{flex:1 1 0;min-height:44px;border:1px solid var(--line);border-radius:10px;font-size:14px}
+.reveal{list-style:none;padding:0;margin:12px 0}
+.reveal li{display:flex;justify-content:space-between;padding:8px 12px;border-bottom:1px dashed var(--line)}
+.reveal li.win{color:var(--acc);font-weight:500}
+/* this or that */
+.tot{display:grid;gap:10px;margin-top:14px}
+.tot button{min-height:96px;padding:16px;border-radius:14px;background:var(--paper);border:1px solid var(--line);font-size:19px;font-weight:500;line-height:1.4;text-align:left}
+.tot button small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px}
+.or{text-align:center;font-size:13px;color:var(--mute)}
+/* sell */
+.offer{font-size:48px;font-weight:500;text-align:center;margin:14px 0 4px;line-height:1}
+.offer small{font-size:18px;font-weight:400}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.q{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.q .t{font-weight:500}
+.q .row{display:flex;gap:8px;margin-top:8px}
+.q .row .chip{flex:1;min-height:44px}
+/* results */
+.mirror{background:var(--paper);border-radius:16px;padding:20px 18px;margin-top:6px;box-shadow:0 10px 30px -18px rgba(0,0,0,.5)}
+.top3{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:30px;font-weight:500;line-height:1.2;margin:6px 0 4px}
+.top3 span:nth-child(1){color:var(--acc)}
+.radar{width:100%;max-width:380px;display:block;margin:10px auto 0}
+.legend{display:flex;gap:14px;justify-content:center;font-size:13px;color:var(--mute);margin-bottom:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;vertical-align:-1px;margin-right:5px}
+.mirror h3{font-size:17px;font-weight:500;margin:18px 0 6px;padding-top:14px;border-top:1px dashed var(--line)}
+.mirror ul{padding-left:18px;margin:0}
+.mirror li{margin-bottom:8px}
+.num{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.92em}
+.end{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><h1 id="ttl">競標人生</h1><button class="lang" id="lang">中文</button></header>
+<div class="prog" id="prog"></div>
+<main id="app"></main>
+</div>
+<script>
+{
+/* ---------- data ---------- */
+const V=['fr','ad','pl','ac','st','se','ro','cl','wo']; // Schwartz circle order
+const VL={
+fr:{en:'Freedom',zh:'自由',den:'Choosing your own path',dzh:'自己決定人生',pen:'Total freedom to do as you please',pzh:'完全自由，想做什麼就做什麼'},
+ad:{en:'Adventure',zh:'冒險',den:'Novelty and thrills',dzh:'新鮮與刺激',pen:'A life full of the new and unknown',pzh:'一生精彩，充滿未知'},
+pl:{en:'Pleasure',zh:'享受',den:'Enjoying everyday life',dzh:'好好享受生活',pen:'Every day comfortable and enjoyable',pzh:'每天都過得舒服又開心'},
+ac:{en:'Achievement',zh:'成就',den:'Being good at things',dzh:'把事情做到好',pen:'Being the best at what you care about',pzh:'在你在乎的領域做到頂尖'},
+st:{en:'Status',zh:'地位',den:'Influence and recognition',dzh:'影響力與名聲',pen:'Influence: when you speak, people listen',pzh:'有影響力，說話有人聽'},
+se:{en:'Security',zh:'安穩',den:'Safety and stability',dzh:'安全與穩定',pen:'Safe and steady, no worry about tomorrow',pzh:'安全穩定，不用擔心明天'},
+ro:{en:'Roots',zh:'傳承',den:'Family duty and tradition',dzh:'家庭責任與傳統',pen:'Living up to family and tradition',pzh:'守住家人和傳統的期待'},
+cl:{en:'Close ones',zh:'親密',den:'Love, family, friends',dzh:'愛情、家人、朋友',pen:'Always surrounded by people who love you',pzh:'身邊永遠有愛你的人'},
+wo:{en:'Bigger world',zh:'利他',den:'Fairness, nature, strangers',dzh:'公平、自然、陌生人',pen:'Making the world a bit fairer because of you',pzh:'讓世界因你變得更公平一點'}};
+const C={ // two cards per value: a = sealed round, b = open floor
+fr:[{zh:'一輩子不用聽任何人的安排，但跌倒時也沒有人接住你',en:'No one ever tells you what to do, but no one catches you when you fall.',v:{fr:1,ad:.2}},{zh:'自己創業當老闆，很自由，但收入起起伏伏',en:'You run your own business: free, but your income rises and falls.',v:{fr:1,ac:.4}}],
+ad:[{zh:'每隔幾年就換一個國家生活，但很難留住朋友',en:'You move to a new country every few years, but friends are hard to keep.',v:{ad:1,fr:.4}},{zh:'經歷過一次又一次的冒險，但從來沒有安定下來',en:'Adventure after adventure, but you never settle down.',v:{ad:1,pl:.3}}],
+pl:[{zh:'每天吃好睡好、慢慢生活，但沒什麼大成就',en:'Good food, good sleep, a slow life, but no big achievements.',v:{pl:1,se:.3}},{zh:'去過所有想去的地方、吃過所有想吃的東西，但存款永遠是零',en:'You go everywhere and taste everything you want, but your savings stay at zero.',v:{pl:1,ad:.4}}],
+ac:[{o:1,zh:'事業非常成功，但身邊沒什麼朋友跟家人，獨自一人',en:'A very successful career, but hardly any friends or family. You end up alone.',v:{ac:1,st:.4}},{zh:'成為業界頂尖的專家，但每天工作到深夜',en:'You become a top expert in your field, but work late every night.',v:{ac:1}}],
+st:[{zh:'成為眾人景仰的名人，但失去所有隱私',en:'You become famous and admired, but lose all your privacy.',v:{st:1,ac:.4}},{zh:'坐上公司最高的位子，但身邊的人都是衝著位子來的',en:'You reach the top seat, but people around you are there for the position.',v:{st:1,ac:.3}}],
+se:[{o:1,zh:'平凡人的一生。沒做過什麼轟轟烈烈的大事，就是平凡的過完一生',en:'An ordinary life. Nothing dramatic ever happens; you simply live it out.',v:{se:1,ro:.3}},{zh:'一份穩定到退休的工作，但從來沒做過真正喜歡的事',en:'A stable job until retirement, but you never do work you love.',v:{se:1}}],
+ro:[{zh:'繼承家裡的事業讓爸媽驕傲，但那不是你自己選的路',en:'You take over the family business and make your parents proud, but it isn’t the path you chose.',v:{ro:1,cl:.4}},{zh:'一輩子守著家族的傳統和節日，但很少為自己做決定',en:'You keep the family’s traditions all your life, but rarely decide for yourself.',v:{ro:1,cl:.3}}],
+cl:[{zh:'被很多人愛著的大家庭，但一輩子為家人放下自己的夢想',en:'A big, loving family, but you set your own dreams aside for them.',v:{cl:1,ro:.3}},{o:1,zh:'曾經談過一場轟轟烈烈的戀愛，但最後沒有在一起',en:'One passionate, all-consuming love, but in the end you don’t stay together.',v:{cl:1,ad:.4}}],
+wo:[{zh:'一生默默幫助很多人，但很少被看見',en:'You quietly help many people all your life, but few ever notice.',v:{wo:1,cl:.2}},{zh:'為了一個改變世界的理想奉獻一生，但賠上了健康',en:'You give your life to a cause that changes the world, but it costs your health.',v:{wo:1,ac:.4}}]};
+const AIS=[
+{id:'zhe',n:'阿哲',ch:'哲',en:'the striver',zh:'拚事業的',w:{ac:1,st:.6},g:1,pa:.5,j:2,c:'#6b7785'},
+{id:'yu',n:'小雨',ch:'雨',en:'the romantic',zh:'浪漫的',w:{cl:1,ad:.5,pl:.3},g:1.05,pa:.3,j:3,c:'#b8707a'},
+{id:'ting',n:'婷婷',ch:'婷',en:'the planner',zh:'愛規劃的',w:{se:1,ro:.6},g:.8,pa:.9,j:1,c:'#9a8a66'},
+{id:'k',n:'老K',ch:'K',en:'the free spirit',zh:'愛自由的',w:{fr:1,ad:.8,pl:.3},g:.95,pa:.1,j:2,c:'#5f7f86'},
+{id:'han',n:'思涵',ch:'涵',en:'the idealist',zh:'理想派',w:{wo:1,cl:.4,fr:.3},g:.95,pa:.3,j:2,c:'#7a8a74'}];
+const AID=AIS.map(a=>a.id);
+
+/* ---------- text ---------- */
+const T={
+en:{lang:'中文',title:'Values auction',
+intro_h:'Six minutes, a few hundred thousand decisions',intro_h2:'Bid on a life',
+intro_p:'Four short rounds against five computer bidders. Each one shows you something different about what you value. At the end you get a mirror, not a score.',
+r1:'<b>Sealed envelopes.</b> Secret bids, no pressure.',r2:'<b>Open floor.</b> Live bidding, fewer cards than people.',r3:'<b>This or that.</b> Quick gut choices.',r4:'<b>Would you sell?</b> Find what has no price.',
+pick:'First, pick the three things that matter most to you. Only you see this.',start:'Start',
+a1:'Round 1 of 4 · Sealed envelopes',a1_p:'You have 100萬 for six cards. Write a secret bid; the highest envelope wins.',
+card_n:(i,n)=>`Card ${i} of ${n}`,left:m=>`${m}萬 left`,seal:'Seal the envelope',bid0:'Pass (0)',all:'All',
+rev_win:(n,p)=>`${n} wins at ${p}萬`,rev_none:'Nobody bid. The card goes back in the box.',next:'Next card',on:'Continue',
+you:'You',
+a2:'Round 2 of 4 · Open floor',a2_p:'A fresh 100萬. Four cards, six bidders. Bid any time; when the bar runs out, it’s sold.',
+noBids:'No bids yet',leading:'Leading',going:'Going…',sold_to:(n,p)=>`Sold to ${n} for ${p}萬`,unsold:'No one bid. Unsold.',yours:'Yours',
+a3:'Round 3 of 4 · This or that',a3_p:'Pick the life you’d rather have. Go with your gut.',pair_n:(i,n)=>`${i} of ${n}`,or:'or',
+a4:'Round 4 of 4 · Would you sell?',a4_p:'Someone wants to buy a life that’s yours.',own:'You own',imagine:'Imagine this is already yours',
+offer1:'Someone offers',offer3:'They’ll pay any amount you name.',sell:'Sell',keep:'Keep it',never:'Never selling',
+a5:'One last thing',a5_p:'For each life you bought: are you glad you have it?',glad:'Glad',notreally:'Not really',see:'Show my mirror',nothing_bought:'You didn’t buy anything, so there’s nothing to look back on.',
+res_h:'Your mirror',res_top:'What your choices put first',res_said:(n)=>[`None of the three you picked at the start made your top three.`,`One of the three you picked at the start made your top three.`,`Two of the three you picked at the start made your top three.`,`All three you picked at the start made your top three. Your words and choices agree.`][n],
+said:'What you said',did:'What you did',
+h_play:'How you play',h_hard:'Your hardest and easiest choices',h_sacred:'What has no price',h_tension:'A pull in two directions',h_q:'Questions to sit with',
+note:'A mirror, not a test. It is built from about 25 choices you just made, not a validated questionnaire. If something here feels wrong, that is worth noticing too.',
+again:'Play again',copy:'Copy my summary',copied:'Copied',read:'Read about the game',
+fever_up:p=>`Once you could see rivals, you bid ${p}% more on the same kinds of life than you did in a sealed envelope.`,
+fever_down:p=>`Once bidding was open, you bid ${p}% less than in private. Competition made you careful, not hungry.`,
+fever_flat:'Your sealed and open bids on the same kinds of life were close. Rivals didn’t move you much.',
+fever_new:x=>`You bid nothing on these kinds of life in private, but ${x}萬 once others were bidding.`,
+allin:(p,c)=>`In the sealed round you put ${p}% of your spending on one card: 「${c}」.`,
+spread:(n,p)=>`In the sealed round you spread your money over ${n} cards, never more than ${p}% on one.`,
+hold:x=>`You finished with ${x}萬 unspent across both pots. Unspent money buys nothing here.`,
+panic:c=>`You bought 「${c}」 when cards were running out, and later said you didn’t really want it.`,
+regret:(c,p)=>`You paid ${p}萬 for 「${c}」 and later said you didn’t really want it.`,
+slow:(s,a,b,p)=>`Your slowest choice took ${s} seconds: ${a} or ${b}. You chose ${p}.`,
+fast:(s,p,o)=>`Your quickest: ${p} over ${o}, in ${s} seconds.`,
+sacred:l=>`You wouldn’t sell 「${l}」 at any price.`,
+nosacred:'Everything had a price today. Nothing you owned was held back once the offer was high enough.',
+sold50:l=>`You sold 「${l}」 at the first offer of 50萬.`,
+tension:(a,b)=>`${a} and ${b} both rank high for you. In values research these usually pull against each other, so choices between them may feel hard in real life too.`,
+notension:'Your top three values don’t usually pull against each other, so they can mostly live side by side.',
+q1:(a)=>`Where in your week does ${a} actually get time?`,q2:'Which bid would you take back? What were you feeling when you made it?',q3:(a)=>`If you had to protect one thing this year, would it be ${a}?`,q4:'Where in real life do you bid because others are bidding?',
+sum:(t,s)=>`My values auction mirror: top values ${t}. Said vs did: ${s}/3 matched.`
+},
+zh:{lang:'EN',title:'競標人生',
+intro_h:'六分鐘，幾十個選擇',intro_h2:'競標你的人生',
+intro_p:'跟五位電腦玩家進行四個短回合，每一回合會照出你價值觀的不同面向。最後你會拿到一面鏡子，而不是分數。',
+r1:'<b>密封出價。</b>偷偷出價，沒有壓力。',r2:'<b>公開喊價。</b>即時競標，卡比人少。',r3:'<b>二選一。</b>憑直覺快速選擇。',r4:'<b>你會賣嗎？</b>找出無價的東西。',
+pick:'先選出對你最重要的三件事，只有你看得到。',start:'開始',
+a1:'第 1 回合（共 4）· 密封出價',a1_p:'你有 100萬，要用在六張卡上。寫下秘密出價，出價最高的信封得標。',
+card_n:(i,n)=>`第 ${i} 張，共 ${n} 張`,left:m=>`剩 ${m}萬`,seal:'封好信封',bid0:'不出價（0）',all:'全部',
+rev_win:(n,p)=>`${n} 以 ${p}萬 得標`,rev_none:'沒有人出價，這張卡收回盒子。',next:'下一張',on:'繼續',
+you:'你',
+a2:'第 2 回合（共 4）· 公開喊價',a2_p:'重新給你 100萬。四張卡、六個人。隨時可以喊價，進度條跑完就成交。',
+noBids:'還沒有人出價',leading:'目前最高',going:'快要成交…',sold_to:(n,p)=>`${n} 以 ${p}萬 得標`,unsold:'沒有人出價，流標。',yours:'你的了',
+a3:'第 3 回合（共 4）· 二選一',a3_p:'選你比較想要的人生，跟著直覺走。',pair_n:(i,n)=>`${i} / ${n}`,or:'還是',
+a4:'第 4 回合（共 4）· 你會賣嗎？',a4_p:'有人想買走你擁有的人生。',own:'你擁有',imagine:'想像這已經是你的',
+offer1:'有人出價',offer3:'對方願意付你開的任何價錢。',sell:'賣',keep:'不賣',never:'怎樣都不賣',
+a5:'最後一件事',a5_p:'你買到的每一種人生，你慶幸擁有它嗎？',glad:'慶幸',notreally:'其實不太想要',see:'看我的鏡子',nothing_bought:'你什麼都沒買，所以沒有需要回顧的。',
+res_h:'你的鏡子',res_top:'你的選擇最看重的',res_said:(n)=>[`一開始選的三項，沒有一項進到前三名。`,`一開始選的三項，有一項進到前三名。`,`一開始選的三項，有兩項進到前三名。`,`一開始選的三項全部進到前三名，你說的和做的一致。`][n],
+said:'你說的',did:'你做的',
+h_play:'你的玩法',h_hard:'最難和最快的選擇',h_sacred:'無價的東西',h_tension:'兩股拉扯的力量',h_q:'可以想一想的問題',
+note:'這是一面鏡子，不是測驗。它來自你剛剛做的大約 25 個選擇，不是經過驗證的量表。如果有哪裡覺得不準，這件事本身也值得留意。',
+again:'再玩一次',copy:'複製我的結果',copied:'已複製',read:'閱讀遊戲介紹',
+fever_up:p=>`看得到對手時，你對同類型人生的出價比密封時多了 ${p}%。`,
+fever_down:p=>`公開喊價時，你的出價比私下少了 ${p}%。競爭讓你更謹慎，而不是更想要。`,
+fever_flat:'同類型人生的密封出價和公開出價差不多，對手沒有太影響你。',
+fever_new:x=>`私下你沒有為這類人生出價，但別人一喊價，你就出了 ${x}萬。`,
+allin:(p,c)=>`密封回合裡，你把 ${p}% 的花費押在一張卡上：「${c}」。`,
+spread:(n,p)=>`密封回合裡，你把錢分散在 ${n} 張卡上，單張最多 ${p}%。`,
+hold:x=>`兩輪下來你還剩 ${x}萬 沒花。在這裡，沒花的錢什麼也買不到。`,
+panic:c=>`卡快沒了的時候你買下「${c}」，事後卻說其實不太想要。`,
+regret:(c,p)=>`你花 ${p}萬 買下「${c}」，事後卻說其實不太想要。`,
+slow:(s,a,b,p)=>`你想最久的一題花了 ${s} 秒：${a} 還是 ${b}。你選了${p}。`,
+fast:(s,p,o)=>`最快的一題：${p}勝過${o}，只花 ${s} 秒。`,
+sacred:l=>`「${l}」你怎樣都不賣。`,
+nosacred:'今天每樣東西都有價錢。只要出價夠高，你都願意賣。',
+sold50:l=>`「${l}」第一次出價 50萬 你就賣了。`,
+tension:(a,b)=>`${a}和${b}對你都很重要。在價值觀研究裡，這兩者通常互相拉扯，所以現實中在兩者之間做選擇可能也很難。`,
+notension:'你最看重的三項通常不會互相拉扯，大致可以並存。',
+q1:(a)=>`這一週，你實際花了多少時間在「${a}」上？`,q2:'哪一次出價你想收回？當時你是什麼感覺？',q3:(a)=>`如果今年只能守住一件事，會是「${a}」嗎？`,q4:'現實生活中，你在哪裡因為別人在搶而跟著出價？',
+sum:(t,s)=>`我的競標人生鏡子：最看重 ${t}。說的和做的：${s}/3 一致。`
+}};
+let L='en';
+try{L=localStorage.getItem('va-lang')||(/^zh/i.test(navigator.language)?'zh':'en')}catch(e){}
+const t=(k,...a)=>{const v=T[L][k];return typeof v==='function'?v(...a):v};
+const vl=k=>VL[k][L==='zh'?'zh':'en'];
+const ctext=c=>c[L==='zh'?'zh':'en'];
+const short=c=>c.zh.split(/[，。]/)[0];
+const cshort=c=>L==='zh'?short(c):c.en.split(/[,.:;]/)[0];
+const $=i=>document.getElementById(i);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const r5=x=>Math.max(0,Math.round(x/5)*5);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const card=([k,j])=>C[k][j];
+const OPP={fr:['se','ro'],ad:['se','ro'],pl:['ro'],ac:['cl','wo'],st:['cl','wo'],se:['fr','ad'],ro:['fr','ad','pl'],cl:['ac','st'],wo:['ac','st']};
+const opp=(a,b)=>OPP[a].includes(b);
+const score=(w,v)=>{let r=0;for(const k in v)r+=(w[k]||0)*v[k];return Math.max(0,Math.min(1,r))};
+
+/* ---------- state ---------- */
+let S,tick=null,wait=null;
+function fresh(top){
+  const six=shuffle(V).slice(0,6);
+  if(!six.includes('ac'))six[0]='ac';if(!six.includes('se'))six[1]='se';
+  const four=shuffle(six).slice(0,4);
+  const m={};['you',...AID].forEach(i=>m[i]=100);
+  return {phase:'intro',top:top||[],
+    a1:{cards:shuffle(six).map(k=>[k,0]),i:0,money:{...m},bid:0,bids:[],rev:false},
+    a2:{cards:four.map(k=>[k,1]),i:-1,money:{...m},price:0,leader:null,quiet:0,last:{},myMax:{},stamp:null,hint:''},
+    a3:{pairs:[],i:0,picks:[],t0:0},
+    a4:{items:[],i:0,step:0,res:[]},
+    glad:{},won:[]};
+}
+S=fresh();
+
+/* ---------- Round 1: sealed ---------- */
+function aiSealed(a){
+  const A=S.a1,c=card(A.cards[A.i]),m=A.money[a.id],r=A.cards.length-A.i;
+  const s=score(a.w,c.v);
+  if(s<.25)return Math.min(m,r5(rnd(0,12)));
+  return Math.min(m,r5(m*Math.pow(s,1.2)*a.g*(r<=2?1:.65)*rnd(.8,1.2)));
+}
+function seal(){
+  const A=S.a1,ck=A.cards[A.i],bids={you:Math.min(A.bid,A.money.you)};
+  AIS.forEach(a=>bids[a.id]=aiSealed(a));
+  const order=Object.entries(bids).sort((x,y)=>y[1]-x[1]||Math.random()-.5);
+  const [w,p]=order[0];
+  const rec={c:ck,mine:bids.you,bids,w:p>0?w:null,p};
+  if(p>0){A.money[w]-=p;if(w==='you')S.won.push({c:ck,p,act:1,scar:false})}
+  A.bids.push(rec);A.rev=true;render();
+}
+function next1(){const A=S.a1;A.i++;A.rev=false;A.bid=0;if(A.i>=A.cards.length){S.phase='a2';S.a2.i=-1;next2()}render(true)}
+
+/* ---------- Round 2: open floor ---------- */
+function aiWant(a){
+  const B=S.a2,c=card(B.cards[B.i]),m=B.money[a.id];
+  if(B.leader===a.id||m<=B.price)return 0;
+  const s=score(a.w,c.v);let base=m*Math.pow(s,1.3)*a.g;
+  const got=B.got||{},left=B.cards.length-B.i,empty=['you',...AID].filter(i=>!got[i]).length;
+  if(!(B.got||{})[a.id]){const sc=Math.max(0,1-left/Math.max(1,empty));base*=1+a.pa*sc*1.6;if(left===1)base=Math.max(base,m*a.pa)}else base*=.6;
+  const max=Math.min(m,r5(base));
+  if(B.price+5>max||Math.random()<.35)return 0;
+  return Math.min(max,B.price+[5,10,20][Math.min(2,Math.floor(Math.random()*a.j))]);
+}
+function next2(){
+  const B=S.a2;clearInterval(tick);B.i++;B.price=0;B.leader=null;B.quiet=0;B.last={};B.stamp=null;B.hint='';
+  if(B.i>=B.cards.length){startA3();return}
+  render(true);startTick();
+}
+function startTick(){clearInterval(tick);tick=setInterval(onTick,650)}
+function onTick(){
+  const B=S.a2;if(S.phase!=='a2'||B.stamp)return;
+  for(const a of shuffle(AIS)){const amt=aiWant(a);if(amt){bid2(a.id,amt);return}}
+  B.quiet++;
+  if(B.leader&&B.quiet>=5)return sell2();
+  if(!B.leader&&B.quiet>=8)return sell2();
+  render();
+}
+function bid2(id,amt){const B=S.a2;B.price=amt;B.leader=id;B.quiet=0;B.last[id]=amt;if(id==='you')B.myMax[B.i]=amt;render()}
+function youBid2(x){const B=S.a2;if(S.phase!=='a2'||B.stamp||B.leader==='you')return;const amt=x==='all'?B.money.you:B.price+x;if(amt<=B.price||amt>B.money.you)return;bid2('you',amt)}
+function sell2(){
+  const B=S.a2;clearInterval(tick);
+  B.got=B.got||{};
+  if(B.leader){
+    const left=B.cards.length-B.i,empty=['you',...AID].filter(i=>!B.got[i]).length;
+    B.money[B.leader]-=B.price;B.got[B.leader]=(B.got[B.leader]||0)+1;
+    if(B.leader==='you')S.won.push({c:B.cards[B.i],p:B.price,act:2,scar:left<=empty});
+    B.stamp=B.leader;B.hint=t('sold_to',B.leader==='you'?t('you'):AIS.find(a=>a.id===B.leader).n,B.price);
+  }else{B.stamp='none';B.hint=t('unsold')}
+  render();clearTimeout(wait);wait=setTimeout(next2,1600);
+}
+
+/* ---------- Round 3: this or that ---------- */
+function startA3(){
+  const top=S.top.length===3?S.top:['cl','fr','ac'];
+  const pairs=[],key=new Set();
+  const add=(a,b)=>{const k=[a,b].sort().join();if(a!==b&&!key.has(k)){key.add(k);pairs.push(Math.random()<.5?[a,b]:[b,a])}};
+  add(top[0],top[1]);add(top[1],top[2]);add(top[0],top[2]);
+  top.forEach(x=>{const o=shuffle(OPP[x].filter(y=>!top.includes(y)))[0];if(o)add(x,o)});
+  let guard=0;while(pairs.length<8&&guard++<100){const a=V[Math.floor(Math.random()*9)],b=V[Math.floor(Math.random()*9)];add(a,b)}
+  S.a3={pairs:shuffle(pairs).slice(0,8),i:0,picks:[],t0:0};
+  S.phase='a3';render(true);
+}
+function pick3(side){
+  const A=S.a3,[a,b]=A.pairs[A.i],ms=Date.now()-A.t0;
+  A.picks.push({a,b,pick:side?b:a,ms});A.i++;
+  if(A.i>=A.pairs.length)startA4();else render(true);
+}
+
+/* ---------- Round 4: would you sell ---------- */
+function startA4(){
+  const own=S.won.slice().sort((x,y)=>y.p-x.p).slice(0,3).map(x=>({kind:'card',c:x.c}));
+  const top=S.top.length===3?S.top:['cl','fr','ac'];
+  for(const k of top){if(own.length>=3)break;if(!own.some(o=>o.kind==='card'&&o.c[0]===k))own.push({kind:'val',k})}
+  S.a4={items:own.slice(0,3),i:0,step:0,res:[]};S.phase='a4';render(true);
+}
+function sell4(sold){
+  const A=S.a4;
+  if(sold||A.step===2){A.res.push({...A.items[A.i],at:sold?[50,150,999][A.step]:0});A.i++;A.step=0;
+    if(A.i>=A.items.length){S.phase=S.won.length?'a5':'res'}}
+  else A.step++;
+  render(true);
+}
+
+/* ---------- results ---------- */
+function analyse(){
+  const per={};V.forEach(k=>per[k]=0);
+  const add=(v,amt)=>{const pos=Object.entries(v).filter(e=>e[1]>0),s=pos.reduce((a,e)=>a+e[1],0);pos.forEach(([k,w])=>per[k]+=amt*w/s)};
+  S.a1.bids.forEach(b=>add(card(b.c).v,b.mine));
+  S.a2.cards.forEach((ck,i)=>add(card(ck).v,(S.a2.myMax[i]||0)*.6));
+  S.a3.picks.forEach(p=>{per[p.pick]+=14;per[p.pick===p.a?p.b:p.a]-=4});
+  S.a4.res.forEach(r=>{const x=r.at===50?-5:r.at===150?8:r.at===999?15:25;if(r.kind==='card')add(card(r.c).v,x);else per[r.k]+=x});
+  S.won.forEach(w=>{if(S.glad[w.act+'-'+w.c.join()]===0)add(card(w.c).v,-.5*w.p)});
+  const mx=Math.max(1,...V.map(k=>per[k]));const sc={};V.forEach(k=>sc[k]=Math.max(0,Math.round(per[k]/mx*100)));
+  const top=V.slice().sort((a,b)=>sc[b]-sc[a]).slice(0,3);
+  const match=S.top.filter(k=>top.includes(k)).length;
+  const play=[];
+  // fever
+  let sSeal=0,sOpen=0;
+  S.a2.cards.forEach((ck,i)=>{const b=S.a1.bids.find(x=>x.c[0]===ck[0]);if(b){sSeal+=b.mine;sOpen+=S.a2.myMax[i]||0}});
+  if(sSeal>0&&sOpen>0){const r=sOpen/sSeal;play.push(r>=1.3?t('fever_up',Math.round((r-1)*100)):r<=.75?t('fever_down',Math.round((1-r)*100)):t('fever_flat'))}
+  else if(sSeal===0&&sOpen>0)play.push(t('fever_new',sOpen));
+  const spent=S.a1.bids.map(b=>b.mine),tot=spent.reduce((a,b)=>a+b,0);
+  if(tot>0){const mxb=Math.max(...spent),share=Math.round(mxb/tot*100),n=spent.filter(x=>x>0).length;
+    play.push(share>=60?t('allin',share,cshort(card(S.a1.bids[spent.indexOf(mxb)].c))):t('spread',n,share))}
+  const keepYou=S.a1.bids.filter(b=>b.w==='you').reduce((a,b)=>a+b.p,0);
+  const left=(100-keepYou)+S.a2.money.you;
+  if(left>=80)play.push(t('hold',left));
+  S.won.forEach(w=>{if(S.glad[w.act+'-'+w.c.join()]===0)play.push(w.scar?t('panic',cshort(card(w.c))):t('regret',cshort(card(w.c)),w.p))});
+  // hard/fast
+  const ps=S.a3.picks.slice().sort((a,b)=>b.ms-a.ms),hard=[];
+  if(ps.length){const s=ps[0],f=ps[ps.length-1];
+    hard.push(t('slow',(s.ms/1000).toFixed(1),vl(s.a),vl(s.b),vl(s.pick)));
+    hard.push(t('fast',(f.ms/1000).toFixed(1),vl(f.pick),vl(f.pick===f.a?f.b:f.a)))}
+  // sacred
+  const lbl=r=>r.kind==='card'?cshort(card(r.c)):vl(r.k);
+  const sac=S.a4.res.filter(r=>r.at===0).map(r=>t('sacred',lbl(r)));
+  S.a4.res.filter(r=>r.at===50).forEach(r=>sac.push(t('sold50',lbl(r))));
+  if(!S.a4.res.some(r=>r.at===0))sac.unshift(t('nosacred'));
+  // tension
+  let ten=t('notension');
+  for(let i=0;i<3;i++)for(let j=i+1;j<3;j++)if(opp(top[i],top[j])&&ten===t('notension'))ten=t('tension',vl(top[i]),vl(top[j]));
+  const qs=[t('q1',vl(top[0])),t('q2'),t('q3',vl(S.top[0]||top[0])),t('q4')];
+  return {sc,top,match,play,hard,sac,ten,qs};
+}
+function radar(sc){
+  const W=340,cx=170,cy=165,R=112;
+  const pt=(i,r)=>{const a=-Math.PI/2+i*2*Math.PI/9;return [cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+  let g='';
+  [.33,.66,1].forEach(f=>{g+=`<polygon points="${V.map((_,i)=>pt(i,R*f).join(',')).join(' ')}" fill="none" stroke="var(--line)"/>`});
+  V.forEach((k,i)=>{const [x,y]=pt(i,R);g+=`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="var(--line)"/>`});
+  g+=`<polygon points="${V.map((k,i)=>pt(i,R*Math.max(.04,sc[k]/100)).join(',')).join(' ')}" fill="var(--acc)" fill-opacity=".18" stroke="var(--acc)" stroke-width="2"/>`;
+  V.forEach((k,i)=>{const [x,y]=pt(i,R+26),said=S.top.includes(k);
+    const [dx,dy]=pt(i,R*Math.max(.04,sc[k]/100));g+=`<circle cx="${dx}" cy="${dy}" r="3.5" fill="var(--acc)"/>`;
+    g+=`<text x="${x}" y="${y+5}" text-anchor="middle" font-size="14" fill="var(--ink)" font-weight="${said?700:400}">${vl(k)}${said?' ●':''}</text>`});
+  return `<svg class="radar" viewBox="0 0 ${W} 330" role="img" aria-label="${t('res_top')}">${g}</svg>`;
+}
+
+/* ---------- render ---------- */
+const paddle=(col,ch)=>`<svg class="pad" viewBox="0 0 40 60" aria-hidden="true"><rect x="18" y="33" width="4" height="26" rx="2" fill="${col}" opacity=".7"/><circle cx="20" cy="18" r="16" fill="${col}"/><text x="20" y="24" text-anchor="middle" font-size="15" font-weight="500" fill="#fff" font-family="Noto Sans TC,sans-serif">${ch}</text></svg>`;
+const nm=id=>id==='you'?t('you'):AIS.find(a=>a.id===id).n;
+const PH=['intro','a1','a2','a3','a4','res'];
+function render(anim){
+  document.documentElement.lang=L==='zh'?'zh-Hant':'en';
+  $('lang').textContent=t('lang');$('ttl').textContent=L==='zh'?'競標人生':'競標人生 · '+t('title');
+  const pi=PH.indexOf(S.phase==='a5'?'a4':S.phase);
+  $('prog').innerHTML=PH.map((p,i)=>`<i class="${i<pi?'on':i===pi?'now':''}"></i>`).join('');
+  const app=$('app');let h='';
+  if(S.phase==='intro'){
+    h=`<h2>${t('intro_h2')}</h2><p>${t('intro_p')}</p><ul class="steps"><li>${t('r1')}</li><li>${t('r2')}</li><li>${t('r3')}</li><li>${t('r4')}</li></ul>
+    <p><b>${t('pick')}</b></p><div class="chips">${V.map(k=>`<button class="chip" data-k="${k}" aria-pressed="${S.top.includes(k)}">${vl(k)}<small>${VL[k][L==='zh'?'dzh':'den']}</small></button>`).join('')}</div>
+    <button class="btn red wide" id="go" ${S.top.length===3?'':'disabled'}>${t('start')}</button>`;
+  }
+  if(S.phase==='a1'){
+    const A=S.a1,c=card(A.cards[A.i]),m=A.money.you;
+    h=`<p class="act"><b>${t('a1')}</b></p><p class="small" style="margin:2px 0 0">${t('a1_p')}</p>
+    <div class="stage"><div class="deck"><span>${t('card_n',A.i+1,A.cards.length)}</span><span>${t('left',m)}</span></div>
+    <div class="card ${anim?'flip':''}"><p class="zh">${ctext(c)}</p>${L==='en'?`<p class="sub">${c.zh}</p>`:''}${A.rev&&A.bids[A.i].w==='you'?`<div class="stamp">${t('yours')}</div>`:''}</div></div>`;
+    if(!A.rev){
+      h+=`<div class="env"><div class="row"><button class="step" id="dn" aria-label="−5">−</button><div class="amt">${A.bid}<small>萬</small></div><button class="step" id="up" aria-label="+5">+</button></div>
+      <div class="quick">${[0,10,25,50].map(x=>`<button data-q="${x}" ${x>m?'disabled':''}>${x}</button>`).join('')}<button data-q="all">${t('all')}</button></div>
+      <button class="btn red wide" id="seal">${A.bid?t('seal'):t('bid0')}</button></div>`;
+    }else{
+      const r=A.bids[A.i],ord=Object.entries(r.bids).sort((x,y)=>y[1]-x[1]);
+      h+=`<ul class="reveal">${ord.map(([id,b])=>`<li class="${id===r.w?'win':''}"><span>${nm(id)}</span><span class="num">${b}萬</span></li>`).join('')}</ul>
+      <p class="hint">${r.w?t('rev_win',nm(r.w),r.p):t('rev_none')}</p><button class="btn wide" id="n1">${A.i+1<A.cards.length?t('next'):t('on')}</button>`;
+    }
+  }
+  if(S.phase==='a2'&&S.a2.i>=0&&S.a2.i<S.a2.cards.length){
+    const B=S.a2,c=card(B.cards[B.i]),m=B.money.you,mine=!B.stamp&&B.leader!=='you';
+    const clock=B.leader?Math.max(0,100-B.quiet*20):Math.max(0,100-B.quiet*12.5);
+    h=`<p class="act"><b>${t('a2')}</b></p><p class="small" style="margin:2px 0 0">${t('a2_p')}</p>
+    <div class="stage"><div class="deck"><span>${t('card_n',B.i+1,B.cards.length)}</span><span>${t('left',m)}</span></div>
+    <div class="card ${anim?'flip':''}"><p class="zh">${ctext(c)}</p>${L==='en'?`<p class="sub">${c.zh}</p>`:''}${B.stamp&&B.stamp!=='none'?`<div class="stamp">${B.stamp==='you'?t('yours'):nm(B.stamp)}</div>`:''}</div>
+    <div class="price"><div class="v">${B.price?`${B.price}<small>萬</small>`:`<small>${t('noBids')}</small>`}</div><div class="who">${B.leader?`${t('leading')}<b>${nm(B.leader)}</b>`:''}</div></div>
+    <div class="clock"><b style="width:${B.stamp?0:clock}%"></b></div></div>
+    <div class="room">${AIS.map(a=>`<div class="bidder ${B.leader===a.id?'lead up':''}"><span class="bub" style="opacity:${B.last[a.id]?1:0}">${B.last[a.id]||''}</span>${paddle(a.c,a.ch)}<div class="nm">${a.n}</div><div class="mn">${B.money[a.id]}萬</div></div>`).join('')}</div>
+    <div class="ctl">${[5,10,20].map(x=>`<button class="btn" data-b="${x}" ${!mine||B.price+x>m?'disabled':''}>+${x}</button>`).join('')}<button class="btn red" data-b="all" ${!mine||m<=B.price?'disabled':''}>${t('all')} ${m}</button></div>
+    <p class="hint">${B.hint||(B.leader&&B.quiet>=2&&!B.stamp?t('going'):'')}</p>`;
+  }
+  if(S.phase==='a3'){
+    const A=S.a3,[a,b]=A.pairs[A.i],o=L==='zh'?'pzh':'pen',s=L==='zh'?'pen':'pzh';
+    h=`<p class="act"><b>${t('a3')}</b> · ${t('pair_n',A.i+1,A.pairs.length)}</p><p class="small" style="margin:2px 0 0">${t('a3_p')}</p>
+    <div class="tot"><button data-p="0">${VL[a][o]}<small>${VL[a][s]}</small></button><div class="or">${t('or')}</div><button data-p="1">${VL[b][o]}<small>${VL[b][s]}</small></button></div>`;
+    A.t0=Date.now();
+  }
+  if(S.phase==='a4'){
+    const A=S.a4,it=A.items[A.i];
+    const body=it.kind==='card'?`<p class="small" style="margin:0">${t('own')}</p><p class="zh">${ctext(card(it.c))}</p>`:`<p class="small" style="margin:0">${t('imagine')}</p><p class="zh">${VL[it.k][L==='zh'?'pzh':'pen']}</p>`;
+    h=`<p class="act"><b>${t('a4')}</b> · ${A.i+1} / ${A.items.length}</p><p class="small" style="margin:2px 0 0">${t('a4_p')}</p>
+    <div class="stage"><div class="card ${anim?'flip':''}">${body}</div></div>
+    ${A.step<2?`<p class="hint" style="margin-top:14px">${t('offer1')}</p><div class="offer">${[50,150][A.step]}<small>萬</small></div>`:`<p class="hint" style="margin-top:14px;font-size:17px;color:var(--ink)">${t('offer3')}</p>`}
+    <div class="two"><button class="btn ghost" id="sl">${t('sell')}</button><button class="btn" id="kp">${A.step<2?t('keep'):t('never')}</button></div>`;
+  }
+  if(S.phase==='a5'){
+    h=`<h2>${t('a5')}</h2><p class="mute">${t('a5_p')}</p>`+S.won.map(w=>{const id=w.act+'-'+w.c.join(),g=S.glad[id];
+      return `<div class="q"><div class="t">${ctext(card(w.c))}</div><div class="small">${w.p}萬</div><div class="row"><button class="chip" data-g="${id}" data-v="1" aria-pressed="${g===1}">${t('glad')}</button><button class="chip" data-g="${id}" data-v="0" aria-pressed="${g===0}">${t('notreally')}</button></div></div>`}).join('')+
+      `<button class="btn red wide" id="tores" ${S.won.every(w=>S.glad[w.act+'-'+w.c.join()]!==undefined)?'':'disabled'}>${t('see')}</button>`;
+  }
+  if(S.phase==='res'){
+    const R=analyse();S._sum=t('sum',R.top.map(vl).join(L==='zh'?'、':', '),R.match);
+    h=`<div class="mirror"><p class="small" style="margin:0">${t('res_h')}</p><p class="act" style="margin-top:6px">${t('res_top')}</p>
+    <div class="top3">${R.top.map(k=>`<span>${vl(k)}</span>`).join('')}</div>
+    ${radar(R.sc)}<div class="legend"><span><i style="background:var(--acc)"></i>${t('did')}</span><span>● ${t('said')}</span></div>
+    <p>${t('res_said',R.match)}</p>
+    <h3>${t('h_play')}</h3><ul>${R.play.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h3>${t('h_hard')}</h3><ul>${R.hard.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h3>${t('h_sacred')}</h3><ul>${R.sac.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <h3>${t('h_tension')}</h3><p>${R.ten}</p>
+    <h3>${t('h_q')}</h3><ul>${R.qs.map(x=>`<li>${x}</li>`).join('')}</ul>
+    <p class="small" style="margin-top:16px">${t('note')}</p></div>
+    <div class="end"><button class="btn red" id="again">${t('again')}</button><button class="btn ghost" id="copy">${t('copy')}</button><a class="btn ghost" style="text-decoration:none" href="about/">${t('read')}</a></div>`;
+  }
+  app.innerHTML=h;
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||b.disabled)return;
+  if(b.id==='lang'){L=L==='en'?'zh':'en';try{localStorage.setItem('va-lang',L)}catch(x){}if(S.phase==='a3')S.a3.t0+=0;return render()}
+  if(b.dataset.k){const k=b.dataset.k;S.top=S.top.includes(k)?S.top.filter(x=>x!==k):S.top.length<3?[...S.top,k]:S.top;return render()}
+  if(b.id==='go'){S.phase='a1';return render(true)}
+  const A=S.a1;
+  if(b.id==='up'){A.bid=Math.min(A.money.you,A.bid+5);return render()}
+  if(b.id==='dn'){A.bid=Math.max(0,A.bid-5);return render()}
+  if(b.dataset.q){A.bid=b.dataset.q==='all'?A.money.you:Math.min(A.money.you,+b.dataset.q);return render()}
+  if(b.id==='seal')return seal();
+  if(b.id==='n1')return next1();
+  if(b.dataset.b)return youBid2(b.dataset.b==='all'?'all':+b.dataset.b);
+  if(b.dataset.p)return pick3(+b.dataset.p);
+  if(b.id==='sl')return sell4(true);
+  if(b.id==='kp')return sell4(false);
+  if(b.dataset.g){S.glad[b.dataset.g]=+b.dataset.v;return render()}
+  if(b.id==='tores'){S.phase='res';render();return scrollTo(0,0)}
+  if(b.id==='again'){clearInterval(tick);clearTimeout(wait);S=fresh(S.top);S.phase='intro';render();return scrollTo(0,0)}
+  if(b.id==='copy'){navigator.clipboard?.writeText(S._sum||'').then(()=>{b.textContent=t('copied')}).catch(()=>{});return}
+});
+
+/* ---------- keep state across reloads ---------- */
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>JSON.parse(JSON.stringify(S)));
+function boot(d){
+  if(d&&d.phase&&d.a1)S=d;
+  render(true);
+  if(S.phase==='a2'){if(S.a2.stamp){clearTimeout(wait);wait=setTimeout(next2,800)}else if(S.a2.i<0)next2();else startTick()}
+}
+hot?.ready?hot.ready(boot):boot(hot?.data??{});
+}
+</script>
+</body>
+</html>

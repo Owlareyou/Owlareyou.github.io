@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Human civilizations timeline</title>
+<meta name="claude:search" content="An interactive timeline of about 160 civilizations, states and empires from 3500 BCE to today, each drawn as a colored bar grouped into ten world regions, plus a separate East Asia view that shows each state, dynasty and people in its own area. Pinch or tap to zoom, filter by region, search by name, and tap a bar for its dates and a one-line summary. Switches between English and Traditional Chinese. A phone-friendly take on a world-history wall chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=Noto+Sans+TC:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#111416);--ink:light-dark(#16181b,#eceef0);--mute:light-dark(#5b6168,#a3a9b0);
+ --line:light-dark(#e3e6ea,#2a2f34);--card:light-dark(#ffffff,#1b1f23);--e1:light-dark(#f3f6f5,#171b1e);--e2:light-dark(#e7eeec,#1d2327);
+ --head:#0f3b3a;--acc:#ffb703;
+ --f:"Archivo","Noto Sans TC",system-ui,sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--f);overflow:hidden;display:flex;flex-direction:column;height:100dvh}
+button{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+header{background:var(--head);color:#fff;padding:calc(12px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 12px max(16px,env(safe-area-inset-left));position:relative;z-index:5}
+.top{display:flex;align-items:flex-start;gap:12px}
+h1{margin:0;font-size:clamp(24px,6.4vw,40px);line-height:1.05;font-weight:700;flex:1}
+#tabs{display:inline-flex;margin:10px 0 0;padding:3px;border-radius:12px;background:rgba(255,255,255,.12)}
+#tabs button{min-height:40px;padding:0 16px;border:0;border-radius:9px;background:none;color:#e6f2f0;font-weight:700;font-size:15px;cursor:pointer}
+#tabs button[aria-pressed=true]{background:#fff;color:var(--head)}
+#sub{margin:8px 0 10px;font-size:13px;color:#cfe3df}
+#lang{flex:none;min-width:64px;height:44px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font-weight:700;cursor:pointer}
+.sbox{position:relative}
+#q{width:100%;height:44px;border-radius:10px;border:0;background:rgba(255,255,255,.14);color:#fff;font:16px var(--f);padding:0 14px}
+#q::placeholder{color:rgba(255,255,255,.72)}
+#res{position:absolute;left:0;right:0;top:48px;background:var(--card);color:var(--ink);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.25);overflow:hidden;max-height:55dvh;overflow-y:auto}
+#res:empty{display:none}
+#res button{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 14px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;cursor:pointer}
+#res button:last-child{border-bottom:0}
+#res .d{width:10px;height:10px;border-radius:3px;flex:none;background:var(--c)}
+#res .t{flex:1}
+#res small{color:var(--mute);font-size:13px;white-space:nowrap}
+#res p{margin:0;padding:14px;color:var(--mute);font-size:14px}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;border-bottom:1px solid var(--line);scrollbar-width:none;flex:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;font-size:14px;font-weight:600;cursor:pointer;color:var(--mute)}
+.chip i{width:10px;height:10px;border-radius:3px;background:var(--c,var(--ink))}
+.chip[aria-pressed=true]{color:var(--ink);border-color:var(--c,var(--ink));background:color-mix(in srgb,var(--c,#888) 14%,transparent)}
+
+#view{flex:1;overflow:auto;overscroll-behavior:contain;touch-action:pan-x pan-y;position:relative;-webkit-overflow-scrolling:touch}
+#canvas{position:relative}
+#axis{position:sticky;top:0;z-index:3;height:54px;background:var(--bg);border-bottom:1px solid var(--line)}
+.era{position:absolute;top:0;height:26px;overflow:visible}
+.era:nth-child(odd){background:var(--e1)}.era:nth-child(even){background:var(--e2)}
+.era span{position:sticky;left:10px;display:inline-block;font-size:12px;font-weight:700;line-height:26px;white-space:nowrap;padding-right:10px}
+.tk{position:absolute;top:30px;font-size:12px;color:var(--mute);transform:translateX(-50%);white-space:nowrap}
+.tk::before{content:"";position:absolute;left:50%;top:-4px;height:4px;border-left:1px solid var(--mute)}
+#rows{position:relative}
+.g{position:absolute;top:0;border-left:1px dashed var(--line)}
+.now{position:absolute;top:0;border-left:2px solid var(--acc)}
+.rh{position:absolute;left:0;height:28px;border-top:1px solid var(--line)}
+.rh span{position:sticky;left:10px;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;line-height:28px;white-space:nowrap;background:var(--bg);padding-right:8px}
+.rh span::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+.b{position:absolute;height:34px;padding:0;border:0;background:none;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:opacity .2s}
+.b .n{display:block;font-size:12px;font-weight:600;line-height:16px;padding-top:5px;white-space:nowrap}
+.b .l{display:block;position:relative;height:6px;margin-top:3px;border-radius:3px;background:var(--c);min-width:3px}
+.b .l.o{border-radius:3px 0 0 3px}
+.b .l.o::after{content:"";position:absolute;right:-7px;top:-3px;border-left:8px solid var(--c);border-block:6px solid transparent}
+.b .l.f{border-radius:0 3px 3px 0;background:linear-gradient(90deg,transparent,var(--c) 60px)}
+.b.dim{opacity:.16}
+.b.sel .l{box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}
+.b.sel .n{text-decoration:underline;text-decoration-color:var(--c);text-decoration-thickness:2px;text-underline-offset:3px}
+#msg{padding:24px 16px;color:var(--mute)}
+
+#zoom{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(16px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px;z-index:6}
+#zoom button{width:48px;height:48px;border-radius:50%;border:1px solid var(--line);background:var(--card);box-shadow:0 4px 14px rgba(0,0,0,.18);font-size:22px;font-weight:700;cursor:pointer}
+#zoom #fit{font-size:12px}
+
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:7;opacity:0;pointer-events:none;transition:opacity .2s}
+#scrim.on{opacity:1;pointer-events:auto}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:8;max-height:62dvh;overflow:auto;background:var(--card);border-radius:18px 18px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);padding:18px max(20px,env(safe-area-inset-right)) calc(22px + env(safe-area-inset-bottom)) max(20px,env(safe-area-inset-left));transform:translateY(105%);transition:transform .25s ease;max-width:720px;margin:0 auto}
+#sheet.on{transform:none}
+#sheet .rg{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:700;color:var(--mute)}
+#sheet .rg::before{content:"";width:10px;height:10px;border-radius:3px;background:var(--c)}
+#sheet h2{margin:6px 0 2px;font-size:28px;line-height:1.1}
+#sheet .alt{margin:0 0 12px;color:var(--mute);font-size:15px}
+#sheet .bar{height:8px;border-radius:4px;background:var(--c);margin:0 0 12px}
+#sheet dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0 0 12px;font-size:15px}
+#sheet dt{color:var(--mute)}#sheet dd{margin:0;font-weight:600}
+#sheet p.s{margin:0;font-size:17px}
+#close{position:absolute;right:12px;top:10px;width:44px;height:44px;border-radius:50%;border:0;background:var(--e1);font-size:20px;cursor:pointer}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <h1 id="title">Human civilizations</h1>
+  <button id="lang" type="button" aria-label="Switch language">中文</button>
+ </div>
+ <div id="tabs" role="group" aria-label="View"></div>
+ <p id="sub">Loading…</p>
+ <div class="sbox">
+  <input id="q" type="search" autocomplete="off" placeholder="Search a civilization" aria-label="Search">
+  <div id="res" role="listbox"></div>
+ </div>
+</header>
+<nav class="chips" id="chips" aria-label="Regions"></nav>
+<main id="view">
+ <div id="canvas"><div id="axis"></div><div id="rows"></div></div>
+ <div id="msg"></div>
+</main>
+<div id="zoom">
+ <button id="zin" type="button" aria-label="Zoom in">+</button>
+ <button id="zout" type="button" aria-label="Zoom out">−</button>
+ <button id="fit" type="button">Fit</button>
+</div>
+<div id="scrim"></div>
+<section id="sheet" aria-live="polite" role="dialog" aria-modal="false">
+ <button id="close" type="button" aria-label="Close">×</button>
+ <div id="sc"></div>
+</section>
+<script>
+// Each view: its data file, regions (top to bottom), first year, starting zoom (px per year) and wording.
+const ERAS=[
+ {s:-3500,e:-3300,en:"Copper Age",zh:"銅石並用時代"},
+ {s:-3300,e:-1200,en:"Bronze Age",zh:"青銅時代"},
+ {s:-1200,e:-500,en:"Iron Age",zh:"鐵器時代"},
+ {s:-500,e:500,en:"Classical antiquity",zh:"古典時代"},
+ {s:500,e:1500,en:"Medieval and post-classical",zh:"中世紀與後古典時代"},
+ {s:1500,e:null,en:"Modern age",zh:"近現代"}];
+window.TL={views:{
+ world:{
+  tab:{en:"World",zh:"世界"},data:"data/civilizations.json",min:-3500,scale:0.6,eras:ERAS,
+  title:{en:"Human civilizations",zh:"人類文明時間軸"},doc:{en:"Human civilizations timeline",zh:"人類文明時間軸"},
+  sub:{en:(n,r,y)=>`${n} civilizations, ${r} regions, ${y} years. Pinch or use + and − to zoom, tap a bar for details.`,
+       zh:(n,r,y)=>`${n} 個文明，${r} 個地區，橫跨 ${y} 年。兩指縮放或按 + 與 −，點選色條看介紹。`},
+  search:{en:"Search a civilization",zh:"搜尋文明"},
+  before:{en:"50,000+ years ago",zh:"五萬多年前"},old:{en:"over 50,000 years",zh:"五萬年以上"},
+  regions:[
+   {id:"af",c:"#e8590c",en:"Africa",zh:"非洲"},
+   {id:"eu",c:"#1c7ed6",en:"Europe",zh:"歐洲"},
+   {id:"me",c:"#2f9e44",en:"Mediterranean & Near East",zh:"地中海與近東"},
+   {id:"sa",c:"#f59f00",en:"Central & South Asia",zh:"中亞與南亞"},
+   {id:"ea",c:"#e03131",en:"East Asia",zh:"東亞"},
+   {id:"se",c:"#7048e8",en:"Southeast Asia",zh:"東南亞"},
+   {id:"oc",c:"#0c8599",en:"Oceania",zh:"大洋洲"},
+   {id:"na",c:"#8d6e63",en:"North America",zh:"北美洲"},
+   {id:"ma",c:"#d6336c",en:"Mesoamerica",zh:"中美洲"},
+   {id:"am",c:"#66a80f",en:"South America",zh:"南美洲"}]},
+ "east-asia":{
+  tab:{en:"East Asia",zh:"東亞"},data:"data/east-asia.json",min:-2000,scale:1,eras:ERAS,
+  title:{en:"East Asia, state by state",zh:"東亞政權時間軸"},doc:{en:"East Asia timeline",zh:"東亞政權時間軸"},
+  sub:{en:(n,r,y)=>`${n} states, dynasties and peoples in ${r} areas over ${y} years. Each bar is its own state or culture. Pinch or use + and − to zoom, tap a bar for details.`,
+       zh:(n,r,y)=>`${n} 個政權、朝代與族群，${r} 個區域，橫跨 ${y} 年。每一條色條代表一個政權或文化。兩指縮放或按 + 與 −，點選色條看介紹。`},
+  search:{en:"Search a state or dynasty",zh:"搜尋政權或朝代"},
+  before:{en:"before 2000 BCE",zh:"西元前2000年以前"},old:{en:"thousands of years",zh:"數千年"},
+  regions:[
+   {id:"tw",c:"#0c8599",en:"Taiwan",zh:"臺灣"},
+   {id:"cn",c:"#e03131",en:"Central Plains dynasties",zh:"中原王朝"},
+   {id:"st",c:"#b07d2b",en:"Steppe and the northeast",zh:"北方草原與東北"},
+   {id:"we",c:"#7048e8",en:"West and southwest",zh:"西部與西南"},
+   {id:"ko",c:"#1c7ed6",en:"Korean peninsula",zh:"朝鮮半島"},
+   {id:"jp",c:"#d6336c",en:"Japan",zh:"日本"},
+   {id:"ry",c:"#2f9e44",en:"Ryukyu",zh:"琉球"}]}
+}};
+</script>
+<script src="app.js"></script>
+</body>
+</html>
